@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AIGC Experience · 一张照片，百种风格与动态大片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/experience.css?v=20261211SpaceOnly" />
+<link rel="stylesheet" href="/assets/css/waves.css?v=20261210g" />
+<script>
+  try {
+    if (sessionStorage.getItem('aigc_experience_preloader_seen') === '1') {
+      document.documentElement.classList.add('skip-preloader');
+    }
+  } catch (_) {}
+</script>
+</head>
+<body>
+<!-- Lusion-style preloader -->
+<div id="preloader" aria-hidden="true">
+  <div class="bar"><i></i></div>
+  <div class="count" aria-hidden="true">
+    <div class="digit"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></div>
+    <div class="digit"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></div>
+    <div class="digit"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></div>
+  </div>
+</div>
+
+<canvas id="webgl"></canvas>
+<canvas id="pointerWave" class="pointer-wave" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <a class="brand display" href="/" id="brandHome">AIGC <span>EXPERIENCE</span></a>
+    <div class="topbar-right">
+      <span id="modeBadge" class="chip"><i class="chip-dot"></i><b id="modeBadgeText">演示模式</b></span>
+      <div class="lang">
+        <button type="button" id="langZh" class="on">中</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage-viewport">
+    <div class="stage-rail" id="stageRail">
+
+      <div id="introScroll" class="intro-scroll">
+      <section id="stage-home" class="stage stage-center active" data-stage="home" tabindex="-1">
+        <canvas id="particleWave" class="particle-wave" aria-hidden="true"></canvas>
+        <div class="hero-block">
+          <div class="hero-eyebrow mono">INTERACTIVE PORTRAIT &amp; MOTION STUDIO</div>
+          <p class="hero-brand display"><span class="hero-brand-word">AIGC</span> <em class="hero-brand-word">Experience</em></p>
+          <p class="hero-line display js-split" data-i18n="hero.line">一张照片 · 百种风格与动态大片</p>
+          <p class="stage-sub" data-i18n="hero.sub">上传或现场拍摄人像，翻开视觉档案生成大片级风格照或动态视频。</p>
+          <div class="cta-row">
+            <span class="magnetic">
+              <button type="button" class="btn btn-primary" id="startBtn" data-i18n="cta.start">开始体验</button>
+            </span>
+            <span class="magnetic">
+              <a class="btn btn-dark" href="/pickup" data-i18n="cta.pickup">凭编号取件</a>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section id="stage-capture" class="stage stage-center" data-stage="capture" tabindex="-1" inert>
+        <button type="button" class="back-link" data-back="home" data-i18n="nav.back">← 返回首页</button>
+        <div class="stage-kicker mono" data-i18n="capture.kicker">STEP 01 // PORTRAIT INPUT</div>
+        <h2 class="stage-title display js-split" data-i18n="capture.title">准备你的照片</h2>
+        <p class="stage-sub" data-i18n="capture.sub">上传人像或调用系统摄像头拍照，确认后进入风格图或动态视频创作。</p>
+        <div class="capture-single">
+          <div class="panel capture-panel">
+            <div id="uploadActions">
+              <div class="dropzone" id="dropzone">
+                <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" />
+                <div class="dropzone-inner">
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v1.75A1.75 1.75 0 005.75 20h12.5A1.75 1.75 0 0020 18.25V16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <h3 style="margin:0" data-i18n="upload.title">拖拽或点击上传人像照片</h3>
+                  <p style="margin:8px 0 0;color:var(--muted);font-size:0.92rem;" data-i18n="upload.hint">JPG / PNG / WebP · 建议清晰正脸半身照</p>
+                </div>
+              </div>
+              <p class="face-hint" id="uploadFaceHint" data-i18n="face.uploadHint">上传后将自动校验正脸姿态</p>
+              <div class="or-row" data-i18n="upload.or">或者</div>
+              <button type="button" class="btn btn-dark btn-full" id="cameraOpenBtn" data-i18n="upload.camera">打开摄像头现场拍摄</button>
+            </div>
+            <div id="editor" class="hidden">
+              <div class="preview-wrap">
+                <img id="preview" alt="preview" />
+                <div class="preview-actions">
+                  <button type="button" class="mini-btn" id="retakeBtn" data-i18n="upload.retake">重拍</button>
+                  <button type="button" class="mini-btn" id="removeBtn" aria-label="移除">✕</button>
+                </div>
+                <div class="face-badge ok" id="previewFaceBadge" data-i18n="face.ok">已识别正脸</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="capture-footer capture-dual-actions">
+          <span class="magnetic">
+            <button type="button" class="btn btn-primary" id="toStyleBtn" disabled data-i18n="capture.toImage">图生图 · 选择风格</button>
+          </span>
+          <span class="magnetic">
+            <button type="button" class="btn btn-video" id="toVideoBtn" disabled data-i18n="capture.toVideo">图生视频 · 选择模板</button>
+          </span>
+        </div>
+      </section>
+
+      </div>
+
+      <section id="stage-style" class="stage stage-style" data-stage="style" tabindex="-1" inert>
+        <div class="style-head">
+          <div class="style-head-top">
+            <button type="button" class="back-link" data-back="capture" data-i18n="nav.reselectPhoto">← 返回照片与模式选择</button>
+            <span class="deck-meta mono" id="styleCount" aria-live="polite"></span>
+          </div>
+          <div class="style-head-main">
+            <div class="style-head-titles">
+              <div class="stage-kicker mono" id="deckKicker">STEP 02 // STYLE ARCHIVE</div>
+              <h2 class="stage-title display style-title js-split" id="deckTitle">选择视觉风格</h2>
+              <p class="stage-sub" id="deckSub">选择一张样片，用你的照片生成同款风格。</p>
+            </div>
+            <div class="cats" id="categoryChips"></div>
+          </div>
+        </div>
+        <div class="deck-scroll">
+          <div class="deck-grid" id="styleDeck" aria-label="showcase cards"></div>
+        </div>
+      </section>
+
+      <section id="stage-result" class="stage stage-center" data-stage="result" tabindex="-1" inert>
+        <div class="stage-kicker mono" data-i18n="result.kicker">COMPLETE // ARCHIVE READY</div>
+        <h2 class="stage-title display js-split" data-i18n="result.title">生成完成</h2>
+        <p class="stage-sub" id="resultSub" data-i18n="result.sub">记下取件码，即可查询和下载作品。</p>
+        <span id="resultMode" class="chip result-mode"></span>
+        <div class="result-grid">
+          <div class="result-image" id="resultMediaWrap">
+            <img id="resultImage" alt="generated" />
+            <video id="resultVideo" class="hidden" controls autoplay loop playsinline></video>
+          </div>
+          <div class="panel result-panel">
+            <p id="resultCodeHint" style="margin:0;color:var(--muted);font-size:0.92rem;" data-i18n="result.codeHint">你的照片取件码</p>
+            <div class="code-box">
+              <div class="label mono" id="resultCodeLabel" data-i18n="result.codeLabel">PHOTO CODE</div>
+              <div class="code mono" id="resultCode"></div>
+            </div>
+            <p id="resultMeta" class="mono" style="margin:16px 0 0;color:var(--muted);font-size:0.9rem;letter-spacing:0.06em;"></p>
+            <div class="result-actions">
+              <span class="magnetic"><button type="button" class="btn btn-primary" id="copyCodeBtn" aria-live="polite" aria-atomic="true" data-i18n="result.copy">复制取件码</button></span>
+              <span class="magnetic"><a class="btn btn-dark" id="downloadBtn" href="#" download data-i18n="result.download">下载照片</a></span>
+            </div>
+            <div class="result-actions">
+              <span class="magnetic"><button type="button" class="btn btn-ghost" id="againBtn" data-i18n="result.again">再试一款</button></span>
+              <span class="magnetic"><a class="btn btn-ghost" href="/pickup" data-i18n="cta.pickup">凭编号取件</a></span>
+              <span class="magnetic"><button type="button" class="btn btn-ghost" id="homeBtn" data-i18n="result.home">回到首页</button></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Directional page transitions and generation status -->
+<div id="stage-loading" aria-hidden="true">
+  <video id="generationTransit" muted playsinline preload="none" disablepictureinpicture
+         poster="/assets/space-hd-poster.jpg?v=spaceOnly" aria-hidden="true"></video>
+  <button type="button" id="skipTransit" hidden data-i18n="load.skip">跳过动画</button>
+  <p id="genOverlayTitle" class="load-status" role="status"></p>
+  <div class="wait-scene">
+    <video id="waitingFilm" muted loop playsinline preload="none" disablepictureinpicture
+           poster="/assets/space-wait-poster.jpg" aria-hidden="true"></video>
+    <div class="load-copy">
+      <div class="load-kicker">IS YOUR BIG IDEA READY TO GO WILD?</div>
+      <h3 class="load-title display" data-i18n="load.sceneTitle">正在穿越风格宇宙</h3>
+      <p class="load-sub" id="genOverlayHint" data-i18n="load.sub">请稍候，约 10–30 秒</p>
+      <p class="load-sub" id="genOverlayStyle" style="color:var(--cyan);margin-top:6px;"></p>
+      <div class="load-bar"><i id="genProgressBar"></i></div>
+    </div>
+    <div class="load-count display mono" id="loadCount" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">00</div>
+  </div>
+</div>
+
+<!-- Camera -->
+<div id="cameraModal" aria-hidden="true">
+  <div class="camera-card">
+    <div class="camera-head">
+      <strong class="mono" style="letter-spacing:0.08em;font-size:13px;" data-i18n="camera.title">LIVE CAMERA</strong>
+      <button type="button" class="mini-btn" id="cameraCloseBtn">✕</button>
+    </div>
+    <div class="camera-view">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <canvas id="cameraCanvas" class="hidden"></canvas>
+      <img id="cameraShot" class="hidden" alt="shot" />
+      <p id="cameraStatus"></p>
+      <div class="face-live" id="cameraFaceLive" aria-live="polite">
+        <span class="face-live-dot"></span>
+        <span id="cameraFaceText" data-i18n="face.looking">正在检测正脸…</span>
+      </div>
+    </div>
+    <div class="camera-foot">
+      <button type="button" class="btn btn-ghost btn-compact" id="cameraSwitchBtn" data-i18n="camera.switch">切换镜头</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-compact hidden" id="cameraRetakeBtn" data-i18n="camera.retake">重拍</button>
+        <button type="button" class="btn btn-primary btn-compact" id="cameraCaptureBtn" data-i18n="camera.capture" disabled>拍摄照片</button>
+        <button type="button" class="btn btn-primary btn-compact hidden" id="cameraUseBtn" data-i18n="camera.use">确认使用</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="/assets/js/lusion-wave.js?v=20261210j"></script>
+<script src="/assets/js/pointer-wave.js?v=20261210h"></script>
+<script src="/assets/js/face-guard.js?v=20261210f"></script>
+<script src="/assets/js/experience.js?v=20261211InlineCopy"></script>
+</body>
+</html>

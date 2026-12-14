@@ -1,0 +1,142 @@
+# =============================================================================
+# AIGC Experience 图生视频模板库 / Image-to-Video Template Library
+# -----------------------------------------------------------------------------
+# 编号从 101 开始（与图片风格 001–023 区分，仅用于标记模板）。
+# {subject} 会被替换为主体描述（默认 "this person"）。
+# =============================================================================
+
+templates:
+  # ---------------- 电影运镜 Cinematic ----------------
+  - id: cinema_push
+    emoji: 🎥
+    category: cinema
+    name_zh: 电影推镜
+    name_en: Cinematic Push-in
+    desc_zh: 慢镜缓推，微风拂发与电影景深光影
+    desc_en: Slow push-in with gentle breeze & film lighting
+    duration: 5
+    prompt: "电影级人像特写运镜，镜头极其平稳地缓慢向前推进，{subject}面带自然温暖的微笑并轻轻眨眼，微风吹动发丝与衣领，柔和丁达尔体积光在背景缓缓流动，浅景深虚化光斑呼吸闪烁，8K电影胶片质感，人物五官身份保持一致，动作自然流畅。"
+
+  - id: breeze_glow
+    emoji: 🍃
+    category: cinema
+    name_zh: 微风流光
+    name_en: Golden Breeze
+    desc_zh: 落日逆光流转，发丝随微风轻盈飘动
+    desc_en: Warm sunset backlight with flowing hair & bokeh
+    duration: 5
+    prompt: "温暖金色夕阳逆光人像镜头，柔和微风吹拂{subject}的发丝与衣角，空气中漂浮着金色微尘与柔和光斑，人物神情舒展温柔，眼神灵动自然地看向镜头并露出浅笑，镜头轻微横移带来立体空间视差，唯美治愈电影画面。"
+
+  - id: orbit_hero
+    emoji: 🌟
+    category: cinema
+    name_zh: 主角登场
+    name_en: Hero Orbit
+    desc_zh: 环绕慢镜头运镜，大片预告级戏剧光影
+    desc_en: Epic slow-motion arc shot with dramatic rim light
+    duration: 5
+    prompt: "好莱坞大片主角登场镜头，摄像机围绕{subject}做流畅的半环绕慢动作运镜，立体轮廓追光勾勒人物线条，背景空间产生震撼的立体透视流动，{subject}神态自信从容，微微抬头看向镜头，戏剧张力与史诗光影拉满。"
+
+  # ---------------- 奇幻变身 Fantasy & Morph ----------------
+  - id: mecha_awake
+    emoji: 🤖
+    category: magic
+    name_zh: 机甲觉醒
+    name_en: Mecha Awakening
+    desc_zh: 全息蓝光扫描，科幻纳米战甲逐块着装
+    desc_en: Holographic scan as sci-fi nano armor assembles
+    duration: 5
+    prompt: "科幻大片变身特效镜头，蓝色全息激光网格从下往上扫描{subject}，精密流线型未来纳米机甲装甲伴随能量火花逐块折叠覆盖在肩部与身躯上（保留清晰可辨的面部特征），胸口能量核心亮起青色光芒，背景浮现全息战术界面，镜头缓慢推近。"
+
+  - id: magic_bloom
+    emoji: 🪄
+    category: magic
+    name_zh: 魔法华服
+    name_en: Arcane Couture
+    desc_zh: 星尘魔法阵环绕，流光礼服梦幻绽放
+    desc_en: Swirling stardust transforms outfit into luminous couture
+    duration: 5
+    prompt: "奇幻魔法变装镜头，金色与冰蓝色星尘粒子围绕{subject}螺旋升起，发光魔法符文光环在身周旋转绽放，光芒拂过之处人物服装化作璀璨星光礼服，梦幻萤火光点漫天飞舞，{subject}微笑着注视镜头，迪士尼奇幻大片特效质感。"
+
+  - id: toy_alive
+    emoji: 🧱
+    category: magic
+    name_zh: 潮玩复活
+    name_en: Toy Comes Alive
+    desc_zh: 微缩玩具世界苏醒，灵动歪头眨眼打招呼
+    desc_en: Collectible figure springs to life in miniature world
+    duration: 5
+    prompt: "创意定格动画风格视频，画面中的{subject}在精致微缩盲盒潮玩场景中灵动苏醒，眨了眨有神的双眼，俏皮地歪头微笑并轻轻摆手，场景周围的小道具轻轻弹跳律动，柔和摄影棚顶光与移轴微距景深，生动有趣。"
+
+  # ---------------- 趣味互动 Social & Action ----------------
+  - id: wave_hello
+    emoji: 👋
+    category: interact
+    name_zh: 元气招呼
+    name_en: Cheerful Wave
+    desc_zh: 灿烂微笑挥手致意，充满感染力的打卡瞬间
+    desc_en: Bright smile and friendly wave toward the camera
+    duration: 5
+    prompt: "充满活力的近景互动视频，{subject}看着镜头露出灿烂真诚的笑容，自然抬起手对着镜头热情挥手打招呼，身体随着动作有轻微自然的呼吸起伏，背景光影明快通透，人物面部特征稳定清晰，极具亲和力。"
+
+  - id: finger_heart
+    emoji: 💖
+    category: interact
+    name_zh: 心动比心
+    name_en: Heart Gesture
+    desc_zh: 对镜俏皮比心，粉金微光粒子浪漫环绕
+    desc_en: Sweet smile with heart gesture & floating sparkles
+    duration: 5
+    prompt: "甜美灵动的人像互动镜头，{subject}对着镜头露出温暖可爱的笑容，自然抬起双手在胸前做出比心手势，指尖浮现柔和的粉金色星光微粒向四周缓缓飘散，柔焦唯美光影，人物神态生动自然，面部保持高度一致。"
+
+  - id: cheers_toast
+    emoji: 🥂
+    category: interact
+    name_zh: 庆典举杯
+    name_en: Gala Toast
+    desc_zh: 从容微笑举杯致意，流光香槟氛围拉满
+    desc_en: Elegant toast gesture amidst warm celebratory lights
+    duration: 5
+    prompt: "盛大晚宴庆典氛围镜头，{subject}面带优雅自信的微笑，手持晶莹剔透的气泡饮品向镜头微微举杯致意，背景温暖金色串灯散景闪烁，细密光点缓缓升腾，电影级浅景深与柔和暖光，充满仪式感。"
+
+  # ---------------- 氛围特效 Vibe & FX ----------------
+  - id: cyber_neon
+    emoji: ⚡
+    category: vibe
+    name_zh: 霓虹夜雨
+    name_en: Cyber Neon Rain
+    desc_zh: 赛博霓虹光影流动，雨夜全息未来故事感
+    desc_en: Neon reflections, light rain & futuristic hologram glow
+    duration: 5
+    prompt: "赛博朋克未来都市氛围镜头，青色与品红色霓虹灯光在{subject}脸庞与衣着上流转闪烁，晶莹细雨在慢镜头中轻轻飘落，背景全息广告光影柔和律动，镜头缓缓推近，{subject}眼神深邃平静并轻轻眨眼，王家卫与银翼杀手式光影美学。"
+
+  - id: firework_fest
+    emoji: 🎆
+    category: vibe
+    name_zh: 漫天烟火
+    name_en: Fireworks Night
+    desc_zh: 绚烂礼花在夜空绽放，璀璨火光映亮笑颜
+    desc_en: Dazzling fireworks blooming across the night sky
+    duration: 5
+    prompt: "浪漫庆典夜景镜头，{subject}身后的夜空中接连绽放绚丽多彩的大型烟花，金色与彩色的璀璨火光柔和地映照在{subject}微笑的脸庞上，空气中星火微光缓缓坠落，人物开心地望向镜头，节日盛典氛围浓厚。"
+
+  - id: sakura_snow
+    emoji: 🌸
+    category: vibe
+    name_zh: 花吹雪舞
+    name_en: Petal Flurry
+    desc_zh: 漫天樱花花瓣随风飘落，唯美慢动作意境
+    desc_en: Slow-motion cherry blossom petals drifting in the wind
+    duration: 5
+    prompt: "唯美浪漫慢动作镜头，漫天粉色樱花花瓣在微风中优雅地旋转飘落，部分花瓣从前景虚化处轻盈掠过镜头，柔和梦幻的晨光穿透花雨，{subject}发丝随风轻扬，面带浅笑温柔望向镜头，诗意电影感画面。"
+
+  - id: ice_castle_orbit
+    pinned: true
+    fixed_prompt: true
+    category: cinema
+    name_zh: 冰城堡环绕
+    name_en: Ice Castle Orbit
+    desc_zh: 冰灯柔光映亮脸颊，镜头绕着冰城堡前的人物缓慢移动
+    desc_en: A slow orbit around the subject as ice lanterns softly illuminate their face.
+    duration: 5
+    prompt: "人物立于巨大冰城堡前，低饱和冰灯微光，冰面冷调反光。缓慢转头环视，脸颊被冰灯柔光映亮。梦幻华丽但灯光柔和不杂乱，镜头缓慢环绕。保持首帧人物身份、五官、发型与服装一致，仅做自然表情与轻微头部动作，画面稳定无跳帧。"

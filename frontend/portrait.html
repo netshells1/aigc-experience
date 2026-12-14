@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AIGC Experience · 竖屏体验</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; background: #030409; }
+    body { display: grid; place-items: center; overflow: hidden; }
+    iframe {
+      display: block; visibility: hidden; width: min(100vw, calc(100dvh * 680 / 1209));
+      height: auto; aspect-ratio: 680 / 1209; border: 0; background: #05060b;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="portraitStudio" title="AIGC 竖屏创作与取件" allow="camera; autoplay; clipboard-write; fullscreen"></iframe>
+  <script>
+    const studio = document.getElementById('portraitStudio');
+    const pickup = location.pathname.replace(/\/$/, '').endsWith('/pickup');
+    studio.addEventListener('load', () => {
+      const page = studio.contentDocument;
+      if (!page || page.URL === 'about:blank') return;
+      const inPickup = new URL(page.URL).pathname === '/pickup';
+      page.documentElement.dataset.portraitPage = inPickup ? 'pickup' : 'studio';
+      const sheet = page.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = '/assets/css/portrait.css';
+      sheet.onload = sheet.onerror = () => { studio.style.visibility = 'visible'; };
+      page.head.append(sheet);
+      studio.contentWindow.addEventListener('pagehide', () => { studio.style.visibility = 'hidden'; }, { once: true });
+      studio.contentWindow.addEventListener('pageshow', (event) => {
+        if (event.persisted) studio.style.visibility = 'visible';
+      });
+      for (const link of page.querySelectorAll('a[href^="https://"]')) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+      }
+      history.replaceState(null, '', inPickup ? '/portrait/pickup' : '/portrait');
+      document.title = inPickup ? 'AIGC Experience · 竖屏取件' : 'AIGC Experience · 竖屏体验';
+    });
+    studio.src = pickup ? '/pickup' : '/';
+  </script>
+</body>
+</html>
