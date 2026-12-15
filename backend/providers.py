@@ -109,12 +109,14 @@ def _build_video_prompt(template: dict, subject: str) -> str:
     raw = template["prompt"].format(subject=subject or "this person")
     name = template.get("name_zh") or template.get("name") or "所选"
     text = (
-        f"视频第1帧就必须已经完全处在「{name}」模板场景里，不要从原照片的真实背景开始，"
-        f"也不要先展示原图再慢慢变过去。开头的环境、灯光、天气和服装氛围直接就是模板世界；"
-        f"只保留照片中本人的身份、五官和发型。"
-        f"{raw}"
+        f"做一条 15 秒成片。第 1 帧就已经在「{name}」场景里，不要从原照片背景淡入。"
+        f"照片只用来认人。若提供了 5 秒参考片，只学习它的动作节奏和创意，不要把 15 秒都做成同一种运镜。"
+        f"0–5 秒：完成这个核心画面：{raw}"
+        f"5–10 秒：换成一个新的可见动作，可以是手势、表情变化，或人物和场景发生一次互动。机位停住或只轻轻动一下。"
+        f"10–15 秒：动作收住，人物看向镜头并停稳，让环境继续有氛围，但不要再移动摄像机。"
+        f"禁止全程环绕、全程推轨、来回重复同一种镜头运动，也禁止人物僵住只让背景转。"
     )
-    return text.strip()[:1000]
+    return text.strip()[:2000]
 
 
 def _download_to_path(url: str, out_path: Path, timeout: int = 180) -> None:
@@ -356,6 +358,7 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
         self.video_resolution = self._normalize_video_res(self.video_model, video_resolution)
         self.video_duration = max(4, int(video_duration))
         self.video_credit_ceiling = max(1, int(video_credit_ceiling))
+        self._motion_ref_ids: dict[str, str] = {}
 
     @staticmethod
     def _normalize_image_res(res: str) -> str:
@@ -494,6 +497,19 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
         if not isinstance(res_id, str) or not res_id.strip():
             raise RuntimeError(f"即梦上传素材未返回 resourceId：{payload!r}")
         return res_id.strip()
+
+    def _motion_reference_id(self, bin_path: str, project_id: str, template_id: str) -> str:
+        """模板自带的 5 秒预览片，用作动作参考。同一进程内只上传一次。"""
+        key = f"{project_id}:{template_id}"
+        cached = self._motion_ref_ids.get(key)
+        if cached:
+            return cached
+        path = config.FRONTEND_DIR / "assets" / "previews" / "templates" / f"{template_id}.mp4"
+        if not path.is_file() or path.stat().st_size < 1000:
+            return ""
+        ref_id = self._upload_reference(bin_path, project_id, path)
+        self._motion_ref_ids[key] = ref_id
+        return ref_id
 
     @staticmethod
     def _is_transient_cli_failure(rc: int, payload: dict[str, Any], raw: str) -> bool:
@@ -731,13 +747,15 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
 
         try:
             ref_id = self._upload_reference(bin_path, project_id, tmp_in)
+            motion_id = self._motion_reference_id(bin_path, project_id, str(template.get("id") or ""))
             logger.info(
-                "dreamina-canvas video model=%s res=%s dur=%ss ratio=%s ref=%s",
+                "dreamina-canvas video model=%s res=%s dur=%ss ratio=%s ref=%s motion=%s",
                 self.video_model,
                 self.video_resolution,
                 duration,
                 ratio,
                 ref_id,
+                motion_id or "-",
             )
             cmd = [
                 bin_path,
@@ -760,6 +778,10 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
                 "1",
                 "--ref",
                 f"res:{ref_id}",
+            ]
+            if motion_id:
+                cmd.extend(["--ref", f"res:{motion_id}"])
+            cmd.extend([
                 "--prompt",
                 prompt,
                 "--title",
@@ -770,7 +792,7 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
                 "--non-interactive",
                 "--format",
                 "json",
-            ]
+            ])
             rc, payload, raw = self._run_json(cmd, timeout=90)
             if rc != 0 or not payload.get("ok"):
                 raise RuntimeError(

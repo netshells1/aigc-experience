@@ -131,11 +131,10 @@ templates:
     prompt: "唯美浪漫慢动作镜头，漫天粉色樱花花瓣在微风中优雅地旋转飘落，部分花瓣从前景虚化处轻盈掠过镜头，柔和梦幻的晨光穿透花雨，{subject}发丝随风轻扬，面带浅笑温柔望向镜头，诗意电影感画面。"
 
   - id: ice_castle_orbit
-    fixed_prompt: true
     category: cinema
     name_zh: 冰城堡环绕
     name_en: Ice Castle Orbit
     desc_zh: 冰灯柔光映亮脸颊，镜头绕着冰城堡前的人物缓慢移动
     desc_en: A slow orbit around the subject as ice lanterns softly illuminate their face.
     duration: 15
-    prompt: "人物立于巨大冰城堡前，低饱和冰灯微光，冰面冷调反光。缓慢转头环视，脸颊被冰灯柔光映亮。梦幻华丽但灯光柔和不杂乱，镜头缓慢环绕。保持首帧人物身份、五官、发型与服装一致，仅做自然表情与轻微头部动作，画面稳定无跳帧。"
+    prompt: "人物已经站在巨大冰城堡前，低饱和冰灯映着脸颊，冰面有冷调反光。先看向一侧的冰灯，再转回镜头浅笑。梦幻但灯光柔和，人物身份、五官、发型和服装保持一致。"
