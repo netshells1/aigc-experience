@@ -299,6 +299,7 @@
       jm_image_model_lib_26_f: LANG === 'zh' ? '图片模型 2.6 Flash' : 'Image 2.6 Flash',
       high_aes_general_v50_flash: 'Seedream 5.0 Flash',
       'seedance_2.5_flash': 'Seedance 2.5 Flash',
+      'seedance_2.0_fast_vip': 'Seedance 2.0 Fast',
     };
     return names[id] || '';
   }

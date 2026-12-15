@@ -24,7 +24,7 @@
       page.documentElement.dataset.portraitPage = 'studio';
       const sheet = page.createElement('link');
       sheet.rel = 'stylesheet';
-      sheet.href = '/assets/css/portrait.css?v=20261215Split';
+      sheet.href = '/assets/css/portrait.css?v=20261215Loader';
       sheet.onload = sheet.onerror = () => { studio.style.visibility = 'visible'; };
       page.head.append(sheet);
       studio.contentWindow.addEventListener('pagehide', () => { studio.style.visibility = 'hidden'; }, { once: true });

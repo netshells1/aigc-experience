@@ -57,11 +57,65 @@ body::after { z-index: 3; }
 .code-box { margin-top: 8px; padding: 8px; }
 .result-actions { gap: 8px; margin-top: 12px; }
 .result-actions .btn { min-height: 42px; padding-inline: 14px; }
+#preloader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(64, 214, 255, .2), transparent 42%),
+    #05070d;
+}
+#preloader::before,
+#preloader::after {
+  font-family: "Space Grotesk", ui-monospace, sans-serif;
+}
+#preloader::before {
+  content: "AIGC EXPERIENCE";
+  font-size: 12px;
+  letter-spacing: .38em;
+  color: rgba(232, 246, 255, .82);
+}
+#preloader::after {
+  content: "竖屏体验";
+  font-size: 13px;
+  letter-spacing: .24em;
+  color: rgba(255, 255, 255, .42);
+}
+#preloader .count { display: none; }
+#preloader .bar {
+  width: min(188px, 56%);
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .16);
+}
+#preloader .bar > i {
+  background: #f4fbff;
+  box-shadow: 0 0 16px rgba(126, 230, 255, .85);
+}
 #stage-loading { background-image: url("/assets/portrait/forward.jpg"); }
 .waiting .wait-scene { background-image: url("/assets/portrait/wait.jpg"); }
-.load-copy { max-width: 100%; }
-.load-title { font-size: clamp(1.7rem, 7.2vw, 3.1rem); }
-.load-count { bottom: max(20px, env(safe-area-inset-bottom)); }
+.load-copy { max-width: 100%; padding: 0 28px 7vh; }
+.load-kicker { letter-spacing: .16em; font-size: 10px; }
+.load-title { font-size: clamp(1.55rem, 7.4vw, 2.35rem); line-height: 1.16; }
+.load-bar {
+  width: min(220px, 74%);
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+}
+.load-bar > i { border-radius: 99px; }
+.load-count {
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--edge-bottom) + 36px);
+  transform: translateX(-50%);
+  font-size: 42px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
 [data-portrait-page="pickup"] body::before,
 [data-portrait-page="pickup"] body::after { background: var(--bg); border-color: rgba(255,255,255,.1); }
 [data-portrait-page="pickup"] header { padding-top: calc(var(--edge-top) + 16px); }

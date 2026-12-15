@@ -714,7 +714,9 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
         bin_path = self._require_bin()
         project_id = self._ensure_project_id(bin_path)
         prompt = _build_video_prompt(template, subject)
-        duration = int(template.get("duration") or self.video_duration or 5)
+        configured = max(4, int(self.video_duration or 4))
+        requested = int(template.get("duration") or configured)
+        duration = min(requested, configured)
         title = str(template.get("name_zh") or template.get("name") or template.get("id") or "动态视频")[:40]
 
         jpg_bytes, w, h = _prepare_jpeg_with_size(image_bytes, max_side=1280, quality=90)
