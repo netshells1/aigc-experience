@@ -5,8 +5,7 @@ cd /d "%~dp0"
 
 where python >nul 2>nul
 if errorlevel 1 (
-    echo [错误] 未找到 Python。请先安装 Python 3.10+，并勾选「Add python.exe to PATH」。
-    echo 下载：https://www.python.org/downloads/
+    echo [错误] 未找到 Python。请先安装 Python 3.10+，并勾选 Add to PATH。
     pause
     exit /b 1
 )
@@ -14,10 +13,7 @@ if errorlevel 1 (
 if not exist .env (
     if exist .env.example (
         copy /Y .env.example .env >nul
-        echo 已从 .env.example 生成 .env，请编辑填入 ARK_API_KEY 后重新运行。
-        notepad .env
-        pause
-        exit /b 1
+        echo 已从 .env.example 生成 .env
     )
 )
 
@@ -43,10 +39,12 @@ if errorlevel 1 (
 echo.
 echo ========================================
 echo   AIGC Experience 已启动
-echo   生成页： http://localhost:8000
-echo   取图页： http://localhost:8000/pickup
+echo   竖屏体验： http://localhost:8000/portrait
+echo   横屏页：   http://localhost:8000
+echo   取件请另开 aigc-pickup： http://localhost:8001/portrait
 echo   按 Ctrl+C 可停止服务
 echo ========================================
 echo.
+start "" "http://localhost:8000/portrait"
 python run.py
 pause

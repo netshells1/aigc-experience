@@ -515,6 +515,7 @@ body:not(.on-result-stage) #stage-result {visibility:hidden;pointer-events:none}
 .face-back svg {display:block;width:100%;height:100%}
 .face-front {transform:rotateY(180deg);background:#101321;box-shadow:0 16px 44px rgba(0,0,0,.28)}
 .card-media {width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;transition:transform .65s var(--ease-lusion)}
+video.card-media {pointer-events:none;background:#0a0d16}
 .card-sheen {position:absolute;inset:0;pointer-events:none;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.18),transparent 68%);opacity:0;transition:opacity .35s}
 .card-hud,.card-veil {position:absolute;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .card-hud {inset:16px 16px auto}

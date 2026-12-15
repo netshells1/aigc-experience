@@ -15,18 +15,16 @@
   </style>
 </head>
 <body>
-  <iframe id="portraitStudio" title="AIGC 竖屏创作与取件" allow="camera; autoplay; clipboard-write; fullscreen"></iframe>
+  <iframe id="portraitStudio" title="AIGC 竖屏创作" allow="camera; autoplay; clipboard-write; fullscreen"></iframe>
   <script>
     const studio = document.getElementById('portraitStudio');
-    const pickup = location.pathname.replace(/\/$/, '').endsWith('/pickup');
     studio.addEventListener('load', () => {
       const page = studio.contentDocument;
       if (!page || page.URL === 'about:blank') return;
-      const inPickup = new URL(page.URL).pathname === '/pickup';
-      page.documentElement.dataset.portraitPage = inPickup ? 'pickup' : 'studio';
+      page.documentElement.dataset.portraitPage = 'studio';
       const sheet = page.createElement('link');
       sheet.rel = 'stylesheet';
-      sheet.href = '/assets/css/portrait.css';
+      sheet.href = '/assets/css/portrait.css?v=20261215Split';
       sheet.onload = sheet.onerror = () => { studio.style.visibility = 'visible'; };
       page.head.append(sheet);
       studio.contentWindow.addEventListener('pagehide', () => { studio.style.visibility = 'hidden'; }, { once: true });
@@ -37,10 +35,10 @@
         link.target = '_blank';
         link.rel = 'noopener';
       }
-      history.replaceState(null, '', inPickup ? '/portrait/pickup' : '/portrait');
-      document.title = inPickup ? 'AIGC Experience · 竖屏取件' : 'AIGC Experience · 竖屏体验';
+      history.replaceState(null, '', '/portrait');
+      document.title = 'AIGC Experience · 竖屏体验';
     });
-    studio.src = pickup ? '/pickup' : '/';
+    studio.src = '/';
   </script>
 </body>
 </html>

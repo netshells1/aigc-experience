@@ -11,7 +11,7 @@ from typing import Any, Iterator, Optional
 
 from . import config
 
-DB_PATH = config.BASE_DIR / "data" / "aigc_experience.db"
+DB_PATH = config.DB_PATH
 
 
 def _pickup_code(style_code: str, seq: int) -> str:

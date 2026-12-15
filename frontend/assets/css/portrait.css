@@ -19,7 +19,7 @@ body::before, body::after {
 body::before { top: 0; height: var(--edge-top); border-bottom-width: 1px; }
 body::after { bottom: 0; height: var(--edge-bottom); border-top-width: 1px; }
 .topbar { top: var(--edge-top); padding-inline: var(--gutter); }
-#modeBadgeText { display: grid; line-height: 1.3; }
+#modeBadgeText { line-height: 1.3; }
 @media (max-width: 465px) {
   .topbar .brand { flex-direction: column; align-items: flex-start; gap: 1px; }
 }

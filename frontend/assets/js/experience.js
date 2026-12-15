@@ -87,11 +87,12 @@
       'result.metaTemplate': '模板',
       'result.metaSeq': '序号',
       'mode.demo': '演示模式',
-      'mode.ark.image': 'Seedream 生图',
-      'mode.ark.video': 'Seedance 视频',
-      'mode.ark.both': '火山方舟引擎',
-      'mode.dreamina': '即梦积分引擎',
-      'mode.unknown': '模型信息待确认',
+      'mode.connected': '已接入大模型',
+      'mode.ark.image': '已接入大模型',
+      'mode.ark.video': '已接入大模型',
+      'mode.ark.both': '已接入大模型',
+      'mode.dreamina': '已接入大模型',
+      'mode.unknown': '已接入大模型',
     },
     en: {
       tagline: 'One portrait, infinite aesthetics & motion',
@@ -170,11 +171,12 @@
       'result.metaTemplate': 'TEMPLATE',
       'result.metaSeq': 'NO.',
       'mode.demo': 'Demo Engine',
-      'mode.ark.image': 'Seedream',
-      'mode.ark.video': 'Seedance Video',
-      'mode.ark.both': 'Volcengine Ark',
-      'mode.dreamina': 'Dreamina Engine',
-      'mode.unknown': 'Model unavailable',
+      'mode.connected': 'LLM Connected',
+      'mode.ark.image': 'LLM Connected',
+      'mode.ark.video': 'LLM Connected',
+      'mode.ark.both': 'LLM Connected',
+      'mode.dreamina': 'LLM Connected',
+      'mode.unknown': 'LLM Connected',
     },
   };
 
@@ -191,7 +193,28 @@
   let imageUrl = null;
   let activeCategory = 'all';
   let selectedStyle = null;
-  let serverHealth = { mode: 'demo', image_mode: 'demo', video_mode: 'demo', model: '', video_model: '' };
+  let serverHealth = {
+    mode: 'demo',
+    image_mode: 'demo',
+    video_mode: 'demo',
+    model: '',
+    video_model: '',
+    pickup_url: 'http://localhost:8001',
+  };
+
+  function pickupHomeUrl() {
+    const base = (serverHealth.pickup_url || 'http://localhost:8001').replace(/\/$/, '');
+    return `${base}/portrait`;
+  }
+
+  function applyPickupLinks() {
+    const href = pickupHomeUrl();
+    qsa('.js-pickup-link, a[href="/pickup"], a[href="/pickup.html"]').forEach((a) => {
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+  }
   let lastResultData = null;
 
   let currentStage = 'home';
@@ -277,13 +300,12 @@
       high_aes_general_v50_flash: 'Seedream 5.0 Flash',
       'seedance_2.5_flash': 'Seedance 2.5 Flash',
     };
-    return names[id] || id;
+    return names[id] || '';
   }
 
-  function modeLabelForProvider(prov, kind) {
+  function modeLabelForProvider(prov) {
     if (prov !== 'ark' && prov !== 'dreamina') return t('mode.demo');
-    if (portraitStudio) return modelNameFor(kind) || t('mode.unknown');
-    return prov === 'ark' ? t('mode.ark.' + kind) : t('mode.dreamina');
+    return t('mode.connected');
   }
 
   function updateModeBadge() {
@@ -292,23 +314,13 @@
       const result = currentStage === 'result' && lastResultData;
       const kind = result?.media_type || mediaMode;
       const provider = result?.mode || (kind === 'video' ? serverHealth.video_mode : serverHealth.image_mode);
-      label.textContent = modeLabelForProvider(provider, kind);
+      label.textContent = modeLabelForProvider(provider);
       return;
     }
-    if (!portraitStudio && serverHealth.image_mode === serverHealth.video_mode) {
-      label.textContent = modeLabelForProvider(serverHealth.image_mode, 'both');
-      return;
-    }
-    const models = [modeLabelForProvider(serverHealth.image_mode, 'image'), modeLabelForProvider(serverHealth.video_mode, 'video')];
-    if (!portraitStudio) {
-      label.textContent = models.join(' / ');
-      return;
-    }
-    label.replaceChildren(...Array.from(new Set(models), (name) => {
-      const span = document.createElement('span');
-      span.textContent = name;
-      return span;
-    }));
+    const live = [serverHealth.image_mode, serverHealth.video_mode].some(
+      (mode) => mode === 'ark' || mode === 'dreamina',
+    );
+    label.textContent = live ? t('mode.connected') : t('mode.demo');
   }
 
   function updateDeckHeader() {
@@ -1112,7 +1124,11 @@
       const code = s.code || String(index + (isVideo ? 101 : 1)).padStart(3, '0');
       const number = isVideo ? `${code} · ${s.duration || 5}s` : `NO. ${code}`;
       const caption = isVideo ? `${category} · ${s.duration || 5} s` : category;
-      const imgSrc = s.preview || `/assets/previews/${isVideo ? 'templates' : 'styles'}/${s.id}.jpg`;
+      const mediaSrc = s.preview || `/assets/previews/${isVideo ? 'templates' : 'styles'}/${s.id}.jpg`;
+      const isVideoPreview = isVideo && /\.(mp4|webm)(?:$|\?)/i.test(mediaSrc);
+      const mediaHtml = isVideoPreview
+        ? `<video class="card-media" src="${mediaSrc}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>`
+        : `<img class="card-media" src="${mediaSrc}" alt="" loading="lazy" decoding="async">`;
       card.setAttribute('aria-label', `${s.name} · ${pickText}`);
       card.innerHTML = `
         <div class="card-stage"><div class="card-tilt"><div class="poker-inner">
@@ -1132,7 +1148,7 @@
             </svg>
           </div>
           <div class="face face-front">
-            <img class="card-media" src="${imgSrc}" alt="" loading="lazy" decoding="async">
+            ${mediaHtml}
             <div class="card-sheen"></div>
             <div class="card-hud"><span>${number}</span><span>${category}</span></div>
             <div class="card-veil"><p>${s.desc || ''}</p><span class="card-action">${pickText}${ARROW_DIAG_SVG}</span></div>
@@ -1144,14 +1160,28 @@
         </div>`;
 
       card.querySelector('.card-meta').textContent = [caption, modelName, number].filter(Boolean).join(' · ');
-      const imgEl = card.querySelector('.card-media');
-      if (imgEl) {
-        imgEl.addEventListener('error', () => {
-          if (!imgEl.dataset.fallback) {
-            imgEl.dataset.fallback = '1';
-            imgEl.src = '/assets/previews/base.jpg';
+      const mediaEl = card.querySelector('.card-media');
+      if (mediaEl && mediaEl.tagName === 'IMG') {
+        mediaEl.addEventListener('error', () => {
+          if (!mediaEl.dataset.fallback) {
+            mediaEl.dataset.fallback = '1';
+            mediaEl.src = '/assets/previews/base.jpg';
           }
         });
+      }
+      if (mediaEl && mediaEl.tagName === 'VIDEO') {
+        mediaEl.addEventListener('error', () => {
+          if (mediaEl.dataset.fallback) return;
+          mediaEl.dataset.fallback = '1';
+          const img = document.createElement('img');
+          img.className = 'card-media';
+          img.alt = '';
+          img.src = `/assets/previews/templates/${s.id}.jpg`;
+          mediaEl.replaceWith(img);
+        });
+        const tryPlay = () => { mediaEl.play().catch(() => {}); };
+        mediaEl.addEventListener('loadeddata', tryPlay, { once: true });
+        tryPlay();
       }
 
       const trigger = (e) => {
@@ -1361,7 +1391,7 @@
     dl.download = code ? `${code}.${ext}` : `result.${ext}`;
 
     const usedProv = data.mode || (isVideo ? serverHealth.video_mode : serverHealth.image_mode);
-    $('resultMode').textContent = modeLabelForProvider(usedProv, isVideo ? 'video' : 'image');
+    $('resultMode').textContent = modeLabelForProvider(usedProv);
   }
 
   async function readGeneration(response, onStage) {
@@ -1526,11 +1556,12 @@
       });
     });
 
-    qsa('a[href="/pickup"], a[href="/pickup.html"]').forEach((a) => {
+    qsa('.js-pickup-link, a[href="/pickup"], a[href="/pickup.html"]').forEach((a) => {
       a.addEventListener('click', () => markPreloaderSeen());
     });
+    applyPickupLinks();
 
-    const fromPickup = /\/pickup(?:\.html)?(?:[?#]|$)/.test(document.referrer || '');
+    const fromPickup = /pickup/i.test(document.referrer || '');
     const skipPreloader = hasSeenPreloader()
       || document.documentElement.classList.contains('skip-preloader')
       || fromPickup;
@@ -1545,7 +1576,9 @@
           video_mode: h.video_mode || h.mode || 'demo',
           model: h.model || '',
           video_model: h.video_model || '',
+          pickup_url: h.pickup_url || serverHealth.pickup_url,
         };
+        applyPickupLinks();
       }).catch(() => {}),
     ];
     if (!skipPreloader) bootTasks.unshift(runPreloader());

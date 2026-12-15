@@ -6,9 +6,9 @@ FastAPI 服务：
   GET  /api/video-templates  视频模板列表（101–112）
   POST /api/transform        图生图并登记 取件码
   POST /api/transform-video  图生视频并登记 取件码
-  GET  /api/photos/{code}    按编号查询图片或视频
+  GET  /api/photos/{code}    按编号查询图片或视频（兼容；正式取件走独立站）
   GET  /                     主页面
-  GET  /pickup               编号取件页
+  GET  /pickup               跳转到独立取件站
 """
 import asyncio
 import json
@@ -19,7 +19,7 @@ import yaml
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, db
@@ -136,6 +136,12 @@ PREVIEW_DIR = config.FRONTEND_DIR / "assets" / "previews"
 
 
 def _preview_url(kind: str, item_id: str) -> str:
+    # 视频模板优先使用 mp4/webm 预览；没有则回退 jpg
+    if kind == "templates":
+        for ext in ("mp4", "webm"):
+            path = PREVIEW_DIR / kind / f"{item_id}.{ext}"
+            if path.exists():
+                return f"/assets/previews/{kind}/{item_id}.{ext}?v={int(path.stat().st_mtime)}"
     path = PREVIEW_DIR / kind / f"{item_id}.jpg"
     if not path.exists():
         return "/assets/previews/base.jpg"
@@ -208,6 +214,7 @@ def health():
             if VIDEO_MODE == "ark"
             else (config.DREAMINA_VIDEO_MODEL if VIDEO_MODE == "dreamina" else "mock")
         ),
+        "pickup_url": config.PICKUP_URL,
     }
 
 
@@ -368,15 +375,15 @@ def index():
 
 
 @app.get("/pickup")
-def pickup_page():
-    return FileResponse(
-        config.FRONTEND_DIR / "pickup.html",
-        headers={"Cache-Control": "no-cache"},
-    )
+@app.get("/pickup/")
+@app.get("/portrait/pickup")
+def pickup_redirect():
+    """体验站不再内嵌取件页，统一跳转到独立取件项目。"""
+    target = f"{config.PICKUP_URL}/portrait"
+    return RedirectResponse(url=target, status_code=307)
 
 
 @app.get("/portrait")
-@app.get("/portrait/pickup")
 def portrait_page():
     return FileResponse(
         config.FRONTEND_DIR / "portrait.html",

@@ -16,10 +16,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if load_dotenv:
     load_dotenv(BASE_DIR / ".env")
 
+
+def _path_from_env(name: str, default: Path) -> Path:
+    raw = os.getenv(name, "").strip()
+    return Path(raw).expanduser().resolve() if raw else default.resolve()
+
+
 STYLES_FILE = BASE_DIR / "styles.yaml"
 VIDEO_TEMPLATES_FILE = BASE_DIR / "video_templates.yaml"
 FRONTEND_DIR = BASE_DIR / "frontend"
-OUTPUT_DIR = BASE_DIR / "output"
+DATA_DIR = _path_from_env("DATA_DIR", BASE_DIR / "data")
+OUTPUT_DIR = _path_from_env("OUTPUT_DIR", BASE_DIR / "output")
+DB_PATH = _path_from_env("DB_PATH", DATA_DIR / "aigc_experience.db")
+
+# 独立取件站地址（体验页「凭编号取件」跳转）
+PICKUP_URL = os.getenv("PICKUP_URL", "http://localhost:8001").rstrip("/")
 
 
 def _truthy(value: str) -> bool:
@@ -132,4 +143,4 @@ def resolve_provider(kind: str = "image") -> str:
 PORT = int(os.getenv("PORT", "8000"))
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-(BASE_DIR / "data").mkdir(parents=True, exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)

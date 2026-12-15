@@ -1,0 +1,22 @@
+#!/bin/zsh
+set -euo pipefail
+
+# launcher 位于：项目根/AIGC Experience.app/Contents/MacOS/launcher
+# 上三级即项目根目录
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+START="$ROOT/start.command"
+
+if [[ ! -f "$START" ]]; then
+  osascript -e "display dialog \"找不到 start.command。\n请把本程序放在项目根目录内。\n\n期望路径：\n$START\" buttons {\"好\"} default button 1 with icon stop with title \"AIGC Experience\""
+  exit 1
+fi
+
+chmod +x "$START" 2>/dev/null || true
+
+# 在 Terminal 中运行，便于看日志 / Ctrl+C 停服
+osascript <<APPLESCRIPT
+tell application "Terminal"
+  activate
+  do script "cd $(printf %q "$ROOT") && ./start.command"
+end tell
+APPLESCRIPT
