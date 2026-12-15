@@ -107,7 +107,14 @@ def _build_video_prompt(template: dict, subject: str) -> str:
     if template.get("fixed_prompt"):
         return template["prompt"]
     raw = template["prompt"].format(subject=subject or "this person")
-    return raw.strip()[:1000]
+    name = template.get("name_zh") or template.get("name") or "所选"
+    text = (
+        f"视频第1帧就必须已经完全处在「{name}」模板场景里，不要从原照片的真实背景开始，"
+        f"也不要先展示原图再慢慢变过去。开头的环境、灯光、天气和服装氛围直接就是模板世界；"
+        f"只保留照片中本人的身份、五官和发型。"
+        f"{raw}"
+    )
+    return text.strip()[:1000]
 
 
 def _download_to_path(url: str, out_path: Path, timeout: int = 180) -> None:
@@ -328,7 +335,7 @@ class ArkSeedanceVideoProvider(BaseVideoProvider):
 # 2. 即梦官方 CLI（dreamina-canvas v1.5+）—— 消耗即梦账号个人积分
 # =============================================================================
 class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
-    """通过即梦官方 dreamina-canvas CLI 调用图生图（i2i）与图生视频（first_last_frame）。"""
+    """通过即梦官方 dreamina-canvas CLI 调用图生图（i2i）与图生视频（m2v 参考图）。"""
 
     def __init__(
         self,
@@ -714,9 +721,7 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
         bin_path = self._require_bin()
         project_id = self._ensure_project_id(bin_path)
         prompt = _build_video_prompt(template, subject)
-        configured = max(4, int(self.video_duration or 4))
-        requested = int(template.get("duration") or configured)
-        duration = min(requested, configured)
+        duration = min(15, max(4, int(self.video_duration or template.get("duration") or 15)))
         title = str(template.get("name_zh") or template.get("name") or template.get("id") or "动态视频")[:40]
 
         jpg_bytes, w, h = _prepare_jpeg_with_size(image_bytes, max_side=1280, quality=90)
@@ -742,7 +747,7 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
                 "--project-id",
                 project_id,
                 "--mode",
-                "first_last_frame",
+                "m2v",
                 "--model",
                 self.video_model,
                 "--ratio",
