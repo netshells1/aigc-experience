@@ -1444,7 +1444,7 @@
     }
     const controller = new AbortController();
     // Allow time for the provider to upload, render, and download the result.
-    const deadline = setTimeout(() => controller.abort(), 20 * 60 * 1000);
+    const deadline = setTimeout(() => controller.abort(), 35 * 60 * 1000);
     playTransit('forward', { status: t(isVideo ? 'load.videoTitle' : 'load.title') }).then(() => {
       if (!pending) return;
       $('generationTransit').hidden = true;

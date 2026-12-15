@@ -488,6 +488,52 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
             raise RuntimeError(f"即梦上传素材未返回 resourceId：{payload!r}")
         return res_id.strip()
 
+    @staticmethod
+    def _is_transient_cli_failure(rc: int, payload: dict[str, Any], raw: str) -> bool:
+        """网络抖动或即梦 CLI 进程崩溃时，等待和下载可以安全重试。"""
+        if rc < 0 or rc > 255:
+            return True
+        text = f"{raw} {payload}".lower()
+        markers = (
+            "could not be established",
+            "connection",
+            "network",
+            "no final result was observed",
+            "timeout",
+            "temporarily",
+            "unavailable",
+            "tls",
+            "reset by peer",
+            "eof",
+            "i/o timeout",
+        )
+        return any(marker in text for marker in markers)
+
+    def _run_json_retry(
+        self,
+        cmd: list[str],
+        timeout: int,
+        attempts: int = 3,
+    ) -> tuple[int, dict[str, Any], str]:
+        last: tuple[int, dict[str, Any], str] = (1, {}, "")
+        for attempt in range(attempts):
+            try:
+                rc, payload, raw = self._run_json(cmd, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                logger.warning("即梦 CLI 超时，准备重试 %s/%s", attempt + 1, attempts)
+                if attempt + 1 == attempts:
+                    raise
+                time.sleep(2)
+                continue
+            last = (rc, payload, raw)
+            if rc == 0 and payload.get("ok"):
+                return last
+            if attempt + 1 == attempts or not self._is_transient_cli_failure(rc, payload, raw):
+                return last
+            logger.warning("即梦 CLI 暂时失败，准备重试 %s/%s，exit=%s", attempt + 1, attempts, rc)
+            time.sleep(1.5 * (attempt + 1))
+        return last
+
     def _wait_and_download(
         self,
         bin_path: str,
@@ -498,11 +544,11 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
         on_stage,
     ) -> None:
         on_stage("rendering")
-        wait_timeout = "8m" if is_video else "4m"
+        wait_timeout = "15m" if is_video else "10m"
         interval = "4s" if is_video else "3s"
         logger.info("dreamina-canvas operation wait submit_id=%s project_id=%s", submit_id, project_id)
 
-        rc, wait_payload, wait_raw = self._run_json(
+        rc, wait_payload, wait_raw = self._run_json_retry(
             [
                 bin_path,
                 "operation",
@@ -518,7 +564,8 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
                 "--format",
                 "json",
             ],
-            timeout=520 if is_video else 260,
+            timeout=980 if is_video else 680,
+            attempts=2,
         )
         if rc != 0 or not wait_payload.get("ok"):
             raise RuntimeError(
@@ -551,35 +598,46 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
             raise RuntimeError(f"即梦生成未产出可用资源：{failed_msg or wait_raw[:300]}")
 
         on_stage("saving")
-        dl_tmp = out_path.parent / f"_dreamina_dl_{uuid.uuid4().hex[:8]}{'.mp4' if is_video else '.img'}"
-        try:
-            rc, dl_payload, dl_raw = self._run_json(
-                [
-                    bin_path,
-                    "resource",
-                    "download",
-                    out_res_id,
-                    "--project-id",
-                    project_id,
-                    "--output",
-                    str(dl_tmp),
-                    "--non-interactive",
-                    "--format",
-                    "json",
-                ],
-                timeout=180,
-            )
-            if rc != 0 or not dl_payload.get("ok") or not dl_tmp.exists():
-                raise RuntimeError(f"下载即梦生成结果失败：{self._format_cli_error(rc, dl_payload, dl_raw)}")
-
-            if is_video:
-                dl_tmp.replace(out_path)
-            else:
-                # 统一转存为标准 RGB JPEG（即梦服务端原图可能为 WebP 或 PNG）
-                with Image.open(dl_tmp) as gen_img:
-                    _save_result_photo(gen_img, out_path)
-        finally:
-            dl_tmp.unlink(missing_ok=True)
+        suffix = ".mp4" if is_video else ".img"
+        saved = False
+        last_err = "下载即梦生成结果失败"
+        for attempt in range(4):
+            dl_tmp = out_path.parent / f"_dreamina_dl_{uuid.uuid4().hex[:8]}{suffix}"
+            try:
+                rc, dl_payload, dl_raw = self._run_json(
+                    [
+                        bin_path,
+                        "resource",
+                        "download",
+                        out_res_id,
+                        "--project-id",
+                        project_id,
+                        "--output",
+                        str(dl_tmp),
+                        "--non-interactive",
+                        "--format",
+                        "json",
+                    ],
+                    timeout=300 if is_video else 180,
+                )
+                if rc == 0 and dl_payload.get("ok") and dl_tmp.is_file() and dl_tmp.stat().st_size > 0:
+                    if is_video:
+                        out_path.parent.mkdir(parents=True, exist_ok=True)
+                        dl_tmp.replace(out_path)
+                    else:
+                        with Image.open(dl_tmp) as gen_img:
+                            _save_result_photo(gen_img, out_path)
+                    saved = True
+                    break
+                last_err = self._format_cli_error(rc, dl_payload, dl_raw)
+                if attempt == 3 or not self._is_transient_cli_failure(rc, dl_payload, dl_raw):
+                    break
+                logger.warning("即梦结果下载失败，准备重试 %s/4：%s", attempt + 1, last_err)
+                time.sleep(2 * (attempt + 1))
+            finally:
+                dl_tmp.unlink(missing_ok=True)
+        if not saved:
+            raise RuntimeError(f"下载即梦生成结果失败：{last_err}")
 
     def transform(self, image_bytes: bytes, style: dict, subject: str, out_path: Path, *, on_stage=_ignore_stage) -> None:
         bin_path = self._require_bin()
