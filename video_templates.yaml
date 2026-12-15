@@ -131,7 +131,6 @@ templates:
     prompt: "唯美浪漫慢动作镜头，漫天粉色樱花花瓣在微风中优雅地旋转飘落，部分花瓣从前景虚化处轻盈掠过镜头，柔和梦幻的晨光穿透花雨，{subject}发丝随风轻扬，面带浅笑温柔望向镜头，诗意电影感画面。"
 
   - id: ice_castle_orbit
-    pinned: true
     fixed_prompt: true
     category: cinema
     name_zh: 冰城堡环绕
