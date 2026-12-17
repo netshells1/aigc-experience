@@ -13,6 +13,7 @@ FastAPI 服务：
 import asyncio
 import json
 import logging
+import time
 import uuid
 
 import yaml
@@ -29,6 +30,7 @@ from .providers import (
     DreaminaCliProvider,
     MockProvider,
     MockVideoProvider,
+    QwenComfyProvider,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -98,6 +100,23 @@ elif IMAGE_MODE == "dreamina":
         video_credit_ceiling=config.DREAMINA_VIDEO_CREDIT_CEILING,
     )
     logger.info("图生图运行在即梦官方 CLI 模式，model=%s", config.DREAMINA_IMAGE_MODEL)
+elif IMAGE_MODE == "qwen":
+    provider = QwenComfyProvider(
+        base_url=config.COMFYUI_URL,
+        steps=config.QWEN_STEPS,
+        cfg=config.QWEN_CFG,
+        resolution=config.QWEN_RESOLUTION,
+        sampler_name=config.QWEN_SAMPLER,
+        scheduler=config.QWEN_SCHEDULER,
+        timeout_sec=config.QWEN_TIMEOUT_SEC,
+        unet_name=config.QWEN_UNET_NAME,
+    )
+    logger.info(
+        "图生图运行在本机 Qwen-Image-2.1 ComfyUI 模式，url=%s steps=%s res=%s",
+        config.COMFYUI_URL,
+        config.QWEN_STEPS,
+        config.QWEN_RESOLUTION,
+    )
 else:
     provider = MockProvider()
     logger.warning("图生图运行在演示模式(Mock)")
@@ -242,6 +261,7 @@ def _generate_and_save(data, item, subject, item_code, is_video, on_stage):
     suffix = ".mp4" if is_video else ".jpg"
     tmp_path = tmp_dir / f"{item_id}_{uuid.uuid4().hex[:8]}{suffix}"
     transform_media = video_provider.transform_video if is_video else provider.transform
+    t0 = time.perf_counter()
     try:
         try:
             transform_media(data, item, subject or "this person", tmp_path, on_stage=on_stage)
@@ -258,10 +278,16 @@ def _generate_and_save(data, item, subject, item_code, is_video, on_stage):
             raise HTTPException(500, f"登记编号失败 / failed to allocate code: {exc}") from exc
     finally:
         tmp_path.unlink(missing_ok=True)
+    duration_sec = round(time.perf_counter() - t0, 1)
     mode = VIDEO_MODE if is_video else IMAGE_MODE
-    result = {**_photo_payload(record), "mode": mode if mode != "mock" else "demo"}
+    result = {
+        **_photo_payload(record),
+        "mode": mode if mode != "mock" else "demo",
+        "duration_sec": duration_sec,
+    }
     if is_video:
         result["template_id"] = item_id
+    logger.info("generation done kind=%s id=%s duration_sec=%s", kind, item_id, duration_sec)
     return result
 
 
@@ -275,7 +301,8 @@ async def _generation_response(request, data, item, subject, item_code, *, is_vi
         events = asyncio.Queue()
 
         def report(stage):
-            loop.call_soon_threadsafe(events.put_nowait, {"stage": stage})
+            payload = stage if isinstance(stage, dict) else {"stage": stage}
+            loop.call_soon_threadsafe(events.put_nowait, payload)
 
         async def produce():
             try:
@@ -293,7 +320,7 @@ async def _generation_response(request, data, item, subject, item_code, *, is_vi
             while True:
                 event = await events.get()
                 yield json.dumps(event, ensure_ascii=False) + "\n"
-                if "stage" not in event:
+                if "result" in event or "error" in event:
                     break
         finally:
             await asyncio.shield(worker)

@@ -43,12 +43,14 @@ def _normalize_provider_name(name: str) -> str:
         return "ark"
     if raw in {"dreamina", "dreamina-canvas", "jimeng", "dreamina-cli", "jimeng-cli", "cli"}:
         return "dreamina"
+    if raw in {"qwen", "qwen_comfy", "qwen-comfy", "comfy", "comfyui", "qwen-image", "qwen_image"}:
+        return "qwen"
     if raw in {"mock", "demo"}:
         return "mock"
     return "auto"
 
 
-# 引擎选择：auto（默认）| ark（火山方舟）| dreamina（即梦官方 CLI）| mock（本地演示）
+# 引擎选择：auto（默认）| ark（火山方舟）| dreamina（即梦官方 CLI）| qwen（本机 ComfyUI）| mock（本地演示）
 PROVIDER = _normalize_provider_name(os.getenv("PROVIDER", "auto"))
 IMAGE_PROVIDER = _normalize_provider_name(os.getenv("IMAGE_PROVIDER", "")) if os.getenv("IMAGE_PROVIDER", "").strip() else ""
 VIDEO_PROVIDER = _normalize_provider_name(os.getenv("VIDEO_PROVIDER", "")) if os.getenv("VIDEO_PROVIDER", "").strip() else ""
@@ -75,6 +77,17 @@ DREAMINA_VIDEO_MODEL = os.getenv("DREAMINA_VIDEO_MODEL", "seedance_2.0_fast_vip"
 DREAMINA_VIDEO_RESOLUTION = os.getenv("DREAMINA_VIDEO_RESOLUTION", "480p").strip()
 DREAMINA_VIDEO_DURATION = int(os.getenv("DREAMINA_VIDEO_DURATION", "15") or "15")
 DREAMINA_VIDEO_CREDIT_CEILING = int(os.getenv("DREAMINA_VIDEO_CREDIT_CEILING", "70") or "70")
+
+# 本机 ComfyUI · Qwen-Image-2.1 GGUF（图生图）
+COMFYUI_URL = os.getenv("COMFYUI_URL", "http://127.0.0.1:8188").strip().rstrip("/")
+QWEN_STEPS = int(os.getenv("QWEN_STEPS", "16") or "16")
+QWEN_CFG = float(os.getenv("QWEN_CFG", "1.0") or "1.0")
+QWEN_RESOLUTION = int(os.getenv("QWEN_RESOLUTION", "768") or "768")
+QWEN_SAMPLER = os.getenv("QWEN_SAMPLER", "euler").strip() or "euler"
+QWEN_SCHEDULER = os.getenv("QWEN_SCHEDULER", "simple").strip() or "simple"
+QWEN_TIMEOUT_SEC = int(os.getenv("QWEN_TIMEOUT_SEC", "1800") or "1800")
+# 默认 Q5_K_M；可改 Q4_K_M / Q6_K 等（需已下载到 models/qwen-image-2.1/unet/）
+QWEN_UNET_NAME = os.getenv("QWEN_UNET_NAME", "qwen-image-2.1-Q5_K_M.gguf").strip() or "qwen-image-2.1-Q5_K_M.gguf"
 
 _FORCE_MOCK = _truthy(os.getenv("MOCK_MODE", ""))
 
@@ -118,7 +131,7 @@ def find_dreamina_bin() -> Optional[str]:
 
 
 def resolve_provider(kind: str = "image") -> str:
-    """解析图片或视频所使用的 Provider：'ark' | 'dreamina' | 'mock'。"""
+    """解析图片或视频所使用的 Provider：'ark' | 'dreamina' | 'qwen' | 'mock'。"""
     if _FORCE_MOCK:
         return "mock"
 
@@ -129,6 +142,9 @@ def resolve_provider(kind: str = "image") -> str:
         return "mock"
     if choice == "dreamina":
         return "dreamina"
+    if choice == "qwen":
+        # qwen 仅支持图生图；视频侧若被误配则回退
+        return "qwen" if kind == "image" else "mock"
     if choice == "ark":
         return "ark" if ARK_API_KEY else "mock"
 

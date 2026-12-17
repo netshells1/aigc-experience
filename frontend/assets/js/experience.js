@@ -63,8 +63,9 @@
       'load.preparing': '正在准备素材',
       'load.saving': '正在保存作品',
       'load.estimate': '预计进度',
+      'load.step': '采样进度 {step} / {steps}',
       'load.interrupted': '生成连接中断，未收到结果。',
-      'load.elapsed': '已等待 {seconds} 秒',
+      'load.elapsed': '已用时 {time}',
       'load.timeout': '等待生成服务响应超时。任务可能仍在后台处理。',
       'load.sub': '请稍候，约 10–30 秒',
       'load.videoTitle': '正在生成视频…',
@@ -86,6 +87,7 @@
       'result.metaStyle': '风格',
       'result.metaTemplate': '模板',
       'result.metaSeq': '序号',
+      'result.duration': '本次生成用时 {time}',
       'mode.demo': '演示模式',
       'mode.connected': '已接入大模型',
       'mode.ark.image': '已接入大模型',
@@ -147,8 +149,9 @@
       'load.preparing': 'Preparing source material',
       'load.saving': 'Saving your work',
       'load.estimate': 'Estimated progress',
+      'load.step': 'Sampling step {step} / {steps}',
       'load.interrupted': 'Connection closed before the result arrived.',
-      'load.elapsed': 'Waiting for {seconds} seconds',
+      'load.elapsed': 'Elapsed {time}',
       'load.timeout': 'The generation service did not respond in time. The task may still finish.',
       'load.sub': 'Please wait 10–30 seconds',
       'load.videoTitle': 'Generating video…',
@@ -170,6 +173,7 @@
       'result.metaStyle': 'STYLE',
       'result.metaTemplate': 'TEMPLATE',
       'result.metaSeq': 'NO.',
+      'result.duration': 'Generation took {time}',
       'mode.demo': 'Demo Engine',
       'mode.connected': 'LLM Connected',
       'mode.ark.image': 'LLM Connected',
@@ -181,7 +185,15 @@
   };
 
   let LANG = 'zh';
-  const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
+  const t = (k, vars) => {
+    let s = (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
+    if (vars) {
+      for (const [key, val] of Object.entries(vars)) {
+        s = s.replaceAll(`{${key}}`, String(val));
+      }
+    }
+    return s;
+  };
 
   let STYLES = [];
   let CATEGORIES = [];
@@ -1340,6 +1352,7 @@
           overlay.classList.remove('active', 'waiting');
           if (overlay.contains($('pointerWave'))) $('webgl').after($('pointerWave'));
           $('waitingFilm').pause();
+          if ($('genOverlayElapsed')) $('genOverlayElapsed').textContent = '';
           document.body.classList.remove('cursor-hover');
           overlay.setAttribute('aria-hidden', 'true');
           gsap.set(overlay, { clearProps: 'opacity' });
@@ -1348,6 +1361,18 @@
         },
       });
     });
+  }
+
+  function formatDuration(seconds) {
+    const total = Math.max(0, Math.round(Number(seconds) || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    if (LANG === 'en') {
+      if (m <= 0) return `${s}s`;
+      return s ? `${m}m ${s}s` : `${m}m`;
+    }
+    if (m <= 0) return `${s} 秒`;
+    return s ? `${m} 分 ${s} 秒` : `${m} 分`;
   }
 
   function fillResult(data, { reloadMedia = true } = {}) {
@@ -1385,6 +1410,18 @@
     const itemName = data.style_name || selectedStyle?.name || data.style_id || '';
     $('resultMeta').textContent = itemName;
 
+    const durationEl = $('resultDuration');
+    const durationSec = data.duration_sec ?? data.client_duration_sec;
+    if (durationEl) {
+      if (durationSec != null && Number(durationSec) >= 0) {
+        durationEl.hidden = false;
+        durationEl.textContent = t('result.duration', { time: formatDuration(durationSec) });
+      } else {
+        durationEl.hidden = true;
+        durationEl.textContent = '';
+      }
+    }
+
     const dl = $('downloadBtn');
     setButtonText(dl, t(isVideo ? 'result.downloadVideo' : 'result.download'));
     dl.href = url || '#';
@@ -1395,7 +1432,7 @@
     $('resultMode').textContent = modeLabelForProvider(usedProv);
   }
 
-  async function readGeneration(response, onStage) {
+  async function readGeneration(response, onEvent) {
     if (!response.headers.get('content-type')?.includes('application/x-ndjson')) return response.json();
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -1411,7 +1448,7 @@
           const event = JSON.parse(line);
           if (event.error) throw new Error(event.error);
           if (event.result) return event.result;
-          if (event.stage) onStage(event.stage);
+          if (event.stage || event.step != null) onEvent(event);
         }
         if (done) throw new Error(t('load.interrupted'));
       }
@@ -1429,13 +1466,28 @@
     let ticker;
     let stage = 'preparing';
     let stageStarted = started;
+    let liveStep = null;
+    let liveSteps = null;
     // The provider exposes milestones. Interpolate only within the current milestone.
     const stages = {
       preparing: [0, 12, 5, 'load.preparing'],
       rendering: [12, 92, isVideo ? 75 : 25, isVideo ? 'load.videoTitle' : 'load.title'],
       saving: [92, 99, 4, 'load.saving'],
     };
+    function updateElapsed() {
+      const elapsedEl = $('genOverlayElapsed');
+      if (!elapsedEl) return;
+      const sec = Math.floor((performance.now() - started) / 1000);
+      elapsedEl.textContent = t('load.elapsed', { time: formatDuration(sec) });
+    }
     function updateProgress() {
+      updateElapsed();
+      if (liveStep != null && liveSteps) {
+        const pct = Math.max(12, Math.min(92, Math.round(12 + 80 * (liveStep / liveSteps))));
+        $('genOverlayHint').textContent = t('load.step', { step: liveStep, steps: liveSteps });
+        setWaitProgress(pct);
+        return;
+      }
       const now = performance.now();
       const [low, high, seconds, label] = stages[stage];
       const fraction = 1 - Math.exp(-(now - stageStarted) / (1000 * seconds));
@@ -1446,6 +1498,7 @@
     const controller = new AbortController();
     // Allow time for the provider to upload, render, and download the result.
     const deadline = setTimeout(() => controller.abort(), 35 * 60 * 1000);
+    if ($('genOverlayElapsed')) $('genOverlayElapsed').textContent = t('load.elapsed', { time: formatDuration(0) });
     playTransit('forward', { status: t(isVideo ? 'load.videoTitle' : 'load.title') }).then(() => {
       if (!pending) return;
       $('generationTransit').hidden = true;
@@ -1465,15 +1518,31 @@
         const e = await res.json().catch(() => ({}));
         throw new Error(e.detail || res.statusText);
       }
-      const data = await readGeneration(res, (next) => {
+      const data = await readGeneration(res, (event) => {
+        if (event.step != null && event.steps) {
+          liveStep = Number(event.step);
+          liveSteps = Number(event.steps);
+          if (event.stage && Object.hasOwn(stages, event.stage)) stage = event.stage;
+          updateProgress();
+          return;
+        }
+        const next = event.stage;
         if (!Object.hasOwn(stages, next) || stage === next) return;
         stage = next;
+        if (next !== 'rendering') {
+          liveStep = null;
+          liveSteps = null;
+        }
         stageStarted = performance.now();
-        if (ticker) updateProgress();
+        updateProgress();
       });
       pending = false;
       clearInterval(ticker);
       setWaitProgress(100);
+      const clientSec = (performance.now() - started) / 1000;
+      data.client_duration_sec = Math.round(clientSec * 10) / 10;
+      if (data.duration_sec == null) data.duration_sec = data.client_duration_sec;
+      updateElapsed();
       fillResult(data);
       window.__hasGeneratedResult = true;
       goTo('result', { animate: false });

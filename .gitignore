@@ -21,6 +21,12 @@ env/
 *.db-wal
 *.db-shm
 
+# Local model weights (Qwen-Image-2.1 GGUF etc.)
+/models/
+
+# ComfyUI sidecar log when start.command auto-launches Qwen
+.comfyui_qwen.log
+
 # OS / editor
 .DS_Store
 Thumbs.db

@@ -62,9 +62,12 @@ PORT=8000
 ```
 
 #### 方式 B：即梦官方 CLI（消耗即梦个人账号积分）
-1. 在 PowerShell 安装即梦官方 CLI 并登录：
-```powershell
-irm https://jimeng.jianying.com/canvas-cli/install.ps1 | iex
+1. 安装即梦官方 CLI 并登录：
+```bash
+# macOS / Linux
+curl -fsSL https://jimeng.jianying.com/canvas-cli/install.sh | bash
+# Windows PowerShell：irm https://jimeng.jianying.com/canvas-cli/install.ps1 | iex
+
 dreamina-canvas auth login
 dreamina-canvas auth account
 ```

@@ -81,12 +81,97 @@ PICKUP_URL="${PICKUP_URL%/}"
 URL="http://localhost:${PORT}"
 PORTRAIT_URL="${URL}/portrait"
 
+IMAGE_PROVIDER="$(read_env IMAGE_PROVIDER "")"
+PROVIDER="$(read_env PROVIDER auto)"
+COMFYUI_URL="$(read_env COMFYUI_URL http://127.0.0.1:8188)"
+COMFYUI_URL="${COMFYUI_URL%/}"
+
+needs_qwen=0
+case "${IMAGE_PROVIDER:l}" in
+  qwen|qwen_comfy|qwen-comfy|comfy|comfyui|qwen-image|qwen_image) needs_qwen=1 ;;
+esac
+if [[ "$needs_qwen" -eq 0 ]]; then
+  case "${PROVIDER:l}" in
+    qwen|qwen_comfy|qwen-comfy|comfy|comfyui|qwen-image|qwen_image) needs_qwen=1 ;;
+  esac
+fi
+
+COMFY_PID=""
+COMFY_STARTED_BY_US=0
+COMFY_LOG="$(pwd)/.comfyui_qwen.log"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+COMFY_SERVE="$SCRIPT_DIR/tools/comfyui_qwen_serve.sh"
+if [[ ! -x "$COMFY_SERVE" ]]; then
+  COMFY_SERVE="$(cd "$SCRIPT_DIR/.." && pwd)/tools/comfyui_qwen_serve.sh"
+fi
+
+cleanup() {
+  if [[ "$COMFY_STARTED_BY_US" -eq 1 && -n "$COMFY_PID" ]]; then
+    echo
+    echo "正在停止本机 Qwen / ComfyUI (pid=$COMFY_PID)…"
+    kill "$COMFY_PID" 2>/dev/null || true
+    wait "$COMFY_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+if [[ "$needs_qwen" -eq 1 ]]; then
+  COMFY_PORT="$(python - "$COMFYUI_URL" <<'PY'
+import sys
+from urllib.parse import urlparse
+u = urlparse(sys.argv[1])
+print(u.port or 8188)
+PY
+)"
+  if curl -fsS "${COMFYUI_URL}/system_stats" >/dev/null 2>&1; then
+    echo "${GREEN}检测到 ComfyUI 已在运行${RESET}：${COMFYUI_URL}"
+  else
+    if [[ ! -x "$COMFY_SERVE" ]]; then
+      chmod +x "$COMFY_SERVE" 2>/dev/null || true
+    fi
+    if [[ ! -f "$COMFY_SERVE" ]]; then
+      echo "${RED}[错误] 找不到 $COMFY_SERVE${RESET}"
+      read -r '?按回车键退出…'
+      exit 1
+    fi
+    echo "正在后台启动本机 Qwen / ComfyUI（端口 ${COMFY_PORT}）…"
+    echo "日志：$COMFY_LOG"
+    "$COMFY_SERVE" "$COMFY_PORT" >"$COMFY_LOG" 2>&1 &
+    COMFY_PID=$!
+    COMFY_STARTED_BY_US=1
+    ready=0
+    for _ in {1..90}; do
+      if curl -fsS "${COMFYUI_URL}/system_stats" >/dev/null 2>&1; then
+        ready=1
+        break
+      fi
+      if ! kill -0 "$COMFY_PID" 2>/dev/null; then
+        echo "${RED}[错误] ComfyUI 启动失败，见日志：$COMFY_LOG${RESET}"
+        tail -n 40 "$COMFY_LOG" 2>/dev/null || true
+        read -r '?按回车键退出…'
+        exit 1
+      fi
+      sleep 0.5
+    done
+    if [[ "$ready" -ne 1 ]]; then
+      echo "${RED}[错误] 等待 ComfyUI 就绪超时：$COMFYUI_URL${RESET}"
+      echo "日志：$COMFY_LOG"
+      read -r '?按回车键退出…'
+      exit 1
+    fi
+    echo "${GREEN}ComfyUI 已就绪${RESET}：${COMFYUI_URL}"
+  fi
+fi
+
 echo
 echo "========================================"
 echo "  ${GREEN}AIGC Experience 已启动${RESET}"
 echo "  竖屏体验： ${PORTRAIT_URL}"
 echo "  横屏页：   ${URL}"
 echo "  取件站：   ${PICKUP_URL}/portrait"
+if [[ "$needs_qwen" -eq 1 ]]; then
+  echo "  本机模型： ${COMFYUI_URL}"
+fi
 echo "  按 Ctrl+C 可停止服务"
 echo "========================================"
 echo

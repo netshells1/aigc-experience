@@ -149,6 +149,7 @@
               <div class="code mono" id="resultCode"></div>
             </div>
             <p id="resultMeta" class="mono" style="margin:16px 0 0;color:var(--muted);font-size:0.9rem;letter-spacing:0.06em;"></p>
+            <p id="resultDuration" class="mono" style="margin:8px 0 0;color:var(--cyan);font-size:0.9rem;letter-spacing:0.06em;" hidden></p>
             <div class="result-actions">
               <span class="magnetic"><button type="button" class="btn btn-primary" id="copyCodeBtn" aria-live="polite" aria-atomic="true" data-i18n="result.copy">复制取件码</button></span>
               <span class="magnetic"><a class="btn btn-dark" id="downloadBtn" href="#" download data-i18n="result.download">下载照片</a></span>
@@ -180,6 +181,7 @@
       <div class="load-kicker">IS YOUR BIG IDEA READY TO GO WILD?</div>
       <h3 class="load-title display" data-i18n="load.sceneTitle">正在穿越风格宇宙</h3>
       <p class="load-sub" id="genOverlayHint" data-i18n="load.sub">请稍候，约 10–30 秒</p>
+      <p class="load-sub" id="genOverlayElapsed" style="margin-top:4px;color:var(--muted);"></p>
       <p class="load-sub" id="genOverlayStyle" style="color:var(--cyan);margin-top:6px;"></p>
       <div class="load-bar"><i id="genProgressBar"></i></div>
     </div>
@@ -220,6 +222,6 @@
 <script src="/assets/js/lusion-wave.js?v=20261210j"></script>
 <script src="/assets/js/pointer-wave.js?v=20261210h"></script>
 <script src="/assets/js/face-guard.js?v=20261210f"></script>
-<script src="/assets/js/experience.js?v=20261215VideoPreview"></script>
+<script src="/assets/js/experience.js?v=20261215StepProgress"></script>
 </body>
 </html>

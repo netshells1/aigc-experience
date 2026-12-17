@@ -3,6 +3,7 @@
 图生图（transform）：
   - ArkSeedreamProvider      火山方舟 Seedream（OpenAI 兼容 images.generate）
   - DreaminaCliProvider      即梦官方 dreamina-canvas CLI（消耗即梦账号个人积分）
+  - QwenComfyProvider        本机 ComfyUI + Qwen-Image-2.1 GGUF 图生图
   - MockProvider             本地演示滤镜（未配置密钥时）
 
 图生视频（transform_video）：
@@ -97,10 +98,74 @@ def _build_style_prompt(style: dict, subject: str) -> str:
         f"将整张照片整体改造成{name}风格，不要只改人像。"
         f"背景、场景、环境光影、道具与氛围都要同步变为该风格世界；"
         f"人物身份与面部特征保持可识别，但服装质感、周围环境与画面氛围都要明显变化；"
+        f"必须能清楚看出原图人物的样貌：五官比例、脸型、发型与辨识特征尽量贴近原片，不要换脸或美化成另一个人；"
         f"避免原图背景原样保留，画面整体风格统一。"
         f"{raw}"
     )
     return text[:1000]
+
+
+def _qwen_style_detail(style: dict) -> str:
+    """优先用 styles.yaml 的 qwen_detail；否则回退到名称/描述标签。"""
+    detail = str(style.get("qwen_detail") or "").strip()
+    if detail:
+        return detail[:1300]
+    parts: list[str] = []
+    for key in ("name_zh", "name_en", "desc_zh", "desc_en"):
+        val = str(style.get(key) or "").strip()
+        if val:
+            parts.append(val)
+    return ", ".join(parts)[:500]
+
+
+def _build_qwen_edit_prompt(style: dict, subject: str) -> str:
+    """Qwen-Image-2.1：画面风格第一；脸部可大幅风格化并改视角；禁止抠图。"""
+    del subject  # 参考图只作题材起点，风格优先
+    name = style.get("name_zh") or style.get("name") or style.get("id", "")
+    detail = _qwen_style_detail(style)
+    text = (
+        f"Edit <image1> into a fully restyled「{name}」portrait — not a photo cutout. "
+        f"PRIORITY #1 is matching the「{name}」visual style of the whole image "
+        f"(face rendering, face angle, pose, costume, materials, lighting and background). "
+        f"Style fidelity beats strict photo likeness: do NOT keep the source photoreal face as-is. "
+        f"The face MUST be redrawn in full「{name}」face language with rich style FX "
+        f"(eyes, brows, skin/makeup finish, lips, highlights, hair). "
+        f"Face camera angle MAY change a lot — three-quarter, profile, looking up/down, turned away, "
+        f"dramatic tilt — choose whatever angle best serves the composition; "
+        f"do not lock to the source face angle or expression. "
+        f"Only a light identity hint from <image1> is enough (rough gender/age vibe); "
+        f"never paste the original face, and never sacrifice style to chase exact likeness. "
+        f"Do NOT paste, mask, or composite the original photo person onto a new background. "
+        f"Do NOT keep original wardrobe, source-photo lighting, or the exact original pose as-is. "
+        f"Pose can change a lot when it fits「{name}」—including large shifts in stance, limbs, sitting/standing, "
+        f"action or dramatic body language. "
+        f"Keep head-to-body proportions harmonious and style-correct for「{name}」: "
+        f"head size, neck, shoulders and torso balanced — no pasted photo head, no broken anatomy. "
+        f"The person must feel naturally embedded in the scene: matching color grade, lighting direction, "
+        f"shadows, depth of field and atmosphere — no cutout edge, no floating subject, no abrupt mismatch. "
+        f"MANDATORY full background replacement: invent a complete new「{name}」environment with clear scenic depth "
+        f"(foreground / midground / background). Erase 100% of the source photo surroundings — "
+        f"no original room, wall, ceiling, furniture, street, outdoor scenery, doorway, window view, "
+        f"curtain, floor, or any leftover source backdrop pixels. "
+        f"Style details: {detail}."
+    )
+    return text[:2800]
+
+
+_QWEN_NEGATIVE = (
+    "photo cutout, cutout paste, masked original photo, face sticker, identity collage, "
+    "photoreal source face unchanged, locked source face angle, passport face paste, "
+    "background-only edit, keep original clothes, keep original photo lighting, "
+    "rigid copy of original pose, stiff passport pose pasted into scene, forced identical source pose, "
+    "unchanged photoreal face pasted on new background, floating subject, hard cutout edges, "
+    "mismatched lighting, subject not blending into scene, abrupt composite, "
+    "disproportionate head, oversized head on tiny body, tiny head on huge body, "
+    "pasted photo head, broken anatomy, mismatched head-body scale, "
+    "original photo background, keep source background, unchanged room background, "
+    "same indoor room, same wall, same furniture, same street, leftover source backdrop, "
+    "partial background swap, background unchanged, empty plain leftover photo bg, "
+    "style ignored, out-of-style photoreal face, deformed face, blurry, low quality"
+)
 
 
 def _build_video_prompt(template: dict, subject: str) -> str:
@@ -816,7 +881,244 @@ class DreaminaCliProvider(BaseProvider, BaseVideoProvider):
 
 
 # =============================================================================
-# 3. 本地演示模式（MockProvider & MockVideoProvider）
+# 3. 本机 ComfyUI · Qwen-Image-2.1 GGUF 图生图
+# =============================================================================
+class QwenComfyProvider(BaseProvider):
+    """通过本机 ComfyUI HTTP API 调用 Qwen-Image-2.1 GGUF 做风格图生图。"""
+
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8188",
+        workflow_path: Optional[Path] = None,
+        steps: int = 20,
+        cfg: float = 1.0,
+        resolution: int = 1024,
+        sampler_name: str = "euler",
+        scheduler: str = "simple",
+        timeout_sec: int = 900,
+        unet_name: str = "qwen-image-2.1-Q5_K_M.gguf",
+    ):
+        self.base_url = base_url.rstrip("/")
+        self.workflow_path = Path(
+            workflow_path
+            or (Path(__file__).resolve().parent / "workflows" / "qwen_image_21_edit_api.json")
+        )
+        self.steps = max(1, int(steps))
+        self.cfg = float(cfg)
+        self.resolution = max(256, int(resolution))
+        self.sampler_name = sampler_name or "euler"
+        self.scheduler = scheduler or "simple"
+        self.timeout_sec = max(60, int(timeout_sec))
+        self.unet_name = (unet_name or "qwen-image-2.1-Q5_K_M.gguf").strip()
+
+    def _load_workflow(self) -> dict:
+        raw = json.loads(self.workflow_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise RuntimeError(f"Qwen Comfy 工作流格式异常：{self.workflow_path}")
+        return raw
+
+    def _upload_image(self, image_bytes: bytes, filename: str) -> str:
+        import httpx
+
+        # 参考图必须保留脸部细节；生成分辨率可以更低，但上传不能压到 480/512
+        jpeg = _prepare_jpeg_bytes(image_bytes, max_side=1536, quality=95)
+        files = {"image": (filename, jpeg, "image/jpeg")}
+        data = {"overwrite": "true"}
+        with httpx.Client(timeout=60.0) as client:
+            r = client.post(f"{self.base_url}/upload/image", files=files, data=data)
+            r.raise_for_status()
+            payload = r.json()
+        name = payload.get("name") or filename
+        subfolder = payload.get("subfolder") or ""
+        return f"{subfolder}/{name}".lstrip("/") if subfolder else name
+
+    def _queue_prompt(self, workflow: dict, client_id: str) -> str:
+        import httpx
+
+        body = {"prompt": workflow, "client_id": client_id}
+        with httpx.Client(timeout=60.0) as client:
+            r = client.post(f"{self.base_url}/prompt", json=body)
+            if r.status_code >= 400:
+                detail = r.text[:500]
+                raise RuntimeError(f"ComfyUI 提交失败 HTTP {r.status_code}: {detail}")
+            payload = r.json()
+        prompt_id = payload.get("prompt_id")
+        if not prompt_id:
+            raise RuntimeError(f"ComfyUI 未返回 prompt_id：{payload!r}")
+        node_errors = payload.get("node_errors") or {}
+        if node_errors:
+            raise RuntimeError(f"ComfyUI 工作流节点错误：{node_errors}")
+        return str(prompt_id)
+
+    def _ws_url(self) -> str:
+        return self.base_url.replace("https://", "wss://").replace("http://", "ws://") + "/ws"
+
+    def _open_progress_ws(self, client_id: str):
+        try:
+            import websocket as ws_lib
+        except ImportError:
+            logger.warning("未安装 websocket-client，无法推送采样步数")
+            return None
+        try:
+            ws = ws_lib.create_connection(
+                f"{self._ws_url()}?clientId={client_id}",
+                timeout=8,
+            )
+            ws.settimeout(0.8)
+            return ws
+        except Exception as exc:
+            logger.warning("ComfyUI WebSocket 不可用，将仅轮询历史：%s", exc)
+            return None
+
+    def _wait_history(self, prompt_id: str, *, ws=None, on_stage=_ignore_stage) -> dict:
+        import httpx
+
+        deadline = time.time() + self.timeout_sec
+        last_step = -1
+        try:
+            with httpx.Client(timeout=httpx.Timeout(15.0, connect=5.0)) as client:
+                while time.time() < deadline:
+                    if ws is not None:
+                        try:
+                            while True:
+                                raw = ws.recv()
+                                if isinstance(raw, (bytes, bytearray)):
+                                    continue
+                                msg = json.loads(raw)
+                                if msg.get("type") != "progress":
+                                    continue
+                                data = msg.get("data") or {}
+                                if data.get("prompt_id") and str(data.get("prompt_id")) != str(prompt_id):
+                                    continue
+                                value = int(data.get("value") or 0)
+                                max_v = int(data.get("max") or 0)
+                                if max_v <= 0 or value == last_step:
+                                    continue
+                                last_step = value
+                                on_stage({"stage": "rendering", "step": value, "steps": max_v})
+                        except Exception:
+                            # recv 超时或瞬时断流：继续轮询 history
+                            pass
+
+                    try:
+                        r = client.get(f"{self.base_url}/history/{prompt_id}")
+                        r.raise_for_status()
+                        hist = r.json() or {}
+                    except Exception as exc:
+                        logger.warning("poll ComfyUI history failed: %s", exc)
+                        time.sleep(1.0)
+                        continue
+
+                    entry = hist.get(prompt_id)
+                    if entry:
+                        msgs = (entry.get("status") or {}).get("messages") or []
+                        err = next((m for m in msgs if isinstance(m, list) and m and m[0] == "execution_error"), None)
+                        if err:
+                            detail = err[1] if len(err) > 1 else err
+                            if isinstance(detail, dict):
+                                detail = detail.get("exception_message") or detail
+                            raise RuntimeError(f"ComfyUI 执行失败：{detail}")
+                        outputs = entry.get("outputs") or {}
+                        status = (entry.get("status") or {}).get("status_str")
+                        if outputs or status == "success":
+                            return entry
+                        if status == "error":
+                            raise RuntimeError(f"ComfyUI 执行失败：status=error prompt_id={prompt_id}")
+                    time.sleep(0.6)
+        finally:
+            if ws is not None:
+                try:
+                    ws.close()
+                except Exception:
+                    pass
+        raise TimeoutError(f"等待 ComfyUI 完成超时（{self.timeout_sec}s），prompt_id={prompt_id}")
+
+    def _download_output(self, history_entry: dict, out_path: Path) -> None:
+        import httpx
+
+        outputs = history_entry.get("outputs") or {}
+        image_meta = None
+        for node_out in outputs.values():
+            images = node_out.get("images") or []
+            if images:
+                image_meta = images[0]
+                break
+        if not image_meta:
+            raise RuntimeError(f"ComfyUI 历史无输出图片：{outputs!r}")
+
+        params = {
+            "filename": image_meta["filename"],
+            "subfolder": image_meta.get("subfolder") or "",
+            "type": image_meta.get("type") or "output",
+        }
+        with httpx.Client(timeout=120.0) as client:
+            r = client.get(f"{self.base_url}/view", params=params)
+            r.raise_for_status()
+            raw = r.content
+        with Image.open(io.BytesIO(raw)) as image:
+            _save_result_photo(image, out_path)
+
+    def transform(self, image_bytes: bytes, style: dict, subject: str, out_path: Path, *, on_stage=_ignore_stage) -> None:
+        import httpx
+
+        prompt = _build_qwen_edit_prompt(style, subject)
+        logger.info(
+            "qwen comfy url=%s unet=%s steps=%s cfg=%s res=%s prompt=%r",
+            self.base_url,
+            self.unet_name,
+            self.steps,
+            self.cfg,
+            self.resolution,
+            prompt[:160],
+        )
+
+        on_stage("rendering")
+        try:
+            with httpx.Client(timeout=5.0) as client:
+                client.get(f"{self.base_url}/system_stats").raise_for_status()
+        except Exception as exc:
+            raise RuntimeError(
+                f"无法连接本机 ComfyUI（{self.base_url}）。请先运行 tools/start_comfyui_qwen.command：{exc}"
+            ) from exc
+
+        upload_name = f"aigc_{uuid.uuid4().hex[:12]}.jpg"
+        stored_name = self._upload_image(image_bytes, upload_name)
+
+        workflow = self._load_workflow()
+        # UnetLoaderGGUF
+        workflow["1"]["inputs"]["unet_name"] = self.unet_name
+        # LoadImage
+        workflow["4"]["inputs"]["image"] = stored_name
+        # TextEncodeQwenImage21：Autogrow 必须用点号键 images.image_1
+        # 嵌套 {"images":{"image_1":[...]}} 会被 Comfy 静默丢弃 → 变成无参考文生图（换脸/换性别）
+        te_inputs = workflow["5"]["inputs"]
+        te_inputs.pop("images", None)
+        for k in list(te_inputs):
+            if k.startswith("images."):
+                te_inputs.pop(k, None)
+        te_inputs["prompt"] = prompt
+        te_inputs["negative_prompt"] = _QWEN_NEGATIVE
+        te_inputs["resolution"] = self.resolution
+        te_inputs["images.image_1"] = ["4", 0]
+        # KSampler：CFG 默认 1.0；>1 时文字更容易盖过参考图
+        workflow["7"]["inputs"]["seed"] = int(uuid.uuid4().int % (2**31 - 1))
+        workflow["7"]["inputs"]["steps"] = self.steps
+        workflow["7"]["inputs"]["cfg"] = self.cfg
+        workflow["7"]["inputs"]["sampler_name"] = self.sampler_name
+        workflow["7"]["inputs"]["scheduler"] = self.scheduler
+
+        client_id = uuid.uuid4().hex
+        # 先连 WS，再提交任务，避免漏掉早期 progress
+        progress_ws = self._open_progress_ws(client_id)
+        prompt_id = self._queue_prompt(workflow, client_id)
+        history = self._wait_history(prompt_id, ws=progress_ws, on_stage=on_stage)
+
+        on_stage("saving")
+        self._download_output(history, out_path)
+
+
+# =============================================================================
+# 4. 本地演示模式（MockProvider & MockVideoProvider）
 # =============================================================================
 class MockProvider(BaseProvider):
     """用 Pillow 滤镜模拟风格化，仅用于演示产品流程，非真实 AI 生成。"""
