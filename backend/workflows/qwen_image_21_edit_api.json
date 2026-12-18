@@ -2,7 +2,7 @@
   "1": {
     "class_type": "UnetLoaderGGUF",
     "inputs": {
-      "unet_name": "qwen-image-2.1-Q5_K_M.gguf"
+      "unet_name": "qwen-image-2.1-Q6_K.gguf"
     }
   },
   "2": {
@@ -10,7 +10,7 @@
     "inputs": {
       "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
       "type": "qwen_image",
-      "device": "cpu"
+      "device": "default"
     }
   },
   "3": {
@@ -52,7 +52,7 @@
         "1",
         0
       ],
-      "device": "cpu",
+      "device": "gpu",
       "dtype": "default"
     }
   },
@@ -64,7 +64,7 @@
         0
       ],
       "seed": 0,
-      "steps": 16,
+      "steps": 18,
       "cfg": 1.0,
       "sampler_name": "euler",
       "scheduler": "simple",

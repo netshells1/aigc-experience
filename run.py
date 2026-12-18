@@ -7,5 +7,13 @@ import uvicorn
 
 from backend import config
 
+
 if __name__ == "__main__":
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=config.PORT, reload=True)
+    uvicorn.run(
+        "backend.main:app",
+        host="0.0.0.0",
+        port=config.PORT,
+        reload=True,
+        reload_dirs=[str(config.BASE_DIR)],
+        reload_includes=["*.py", "*.html", "*.js", "*.css", "*.json", "*.yaml"],
+    )

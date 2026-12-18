@@ -184,6 +184,47 @@ def _build_video_prompt(template: dict, subject: str) -> str:
     return text.strip()[:2000]
 
 
+def _build_wan_prompt(template: dict, subject: str) -> str:
+    """Wan 2.2 的提示词：详细的画面、动作、运镜与光影描述。"""
+    if template.get("fixed_prompt"):
+        return template["prompt"]
+    who = subject or "this person"
+    raw = template["prompt"].format(subject=who)
+    name = template.get("name_zh") or template.get("name") or ""
+    desc = template.get("desc") or template.get("desc_zh") or ""
+    scene = f"场景主题「{name}」" if name else "电影感场景"
+    mood = f"，{desc}" if desc else ""
+    text = (
+        f"单镜头电影级视频，9:16 竖屏构图，主角就是参考照片里的同一个人："
+        f"五官比例、脸型、发型与辨识特征高度一致，不要换脸，不要美化成另一个人。"
+        f"{scene}{mood}。"
+        f"画面内容：{raw} "
+        f"第 1 帧起人物就完整地出现在新场景里：彻底替换原照片的背景，原图的墙面、家具、室内环境和构图全部丢弃，"
+        f"换成与主题一致的全新场景，背景有景深层次，环境光影、道具与氛围都与主题统一。"
+        f"人物比例：全身或半身构图，头身比自然，人物在画面中的占比适中（半身约占画面高度的三分之二），"
+        f"不要大头贴脸特写，也不要人物过大顶满画面或过小，头、肩、身体的衔接自然。"
+        f"动作：自然连续，表情与眼神有细微变化，发丝和衣角随微风轻动，人物有呼吸起伏，动作幅度适中不过快。"
+        f"运镜：缓慢平稳，景深浅、焦点始终在人物面部。"
+        f"光影与质感：柔和电影级布光，主体清晰，色彩统一，高细节，8K 质感，无闪烁、无变形。"
+    )
+    return text.strip()[:1000]
+
+
+def _build_wan_negative(template: dict) -> str:
+    base = (
+        "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，"
+        "最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，"
+        "画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，"
+        "杂乱的背景，三条腿，背景人很多，倒着走，"
+        "原照片背景，原样保留的室内环境，同一面墙，同一件家具，抠图像素边，人物漂浮，"
+        "大头贴脸特写，人物顶满画面，人物过小，头身比例失调，头部过大，身体过小，"
+        "额外生成的机甲，旁边多出一台机器人，机甲与人分离，悬浮的盔甲，第二个人物，重复的人物，"
+        "光线不匹配，脸部模糊，换脸，五官崩坏"
+    )
+    extra = str(template.get("negative_prompt") or "").strip()
+    return f"{base}，{extra}" if extra else base
+
+
 def _download_to_path(url: str, out_path: Path, timeout: int = 180) -> None:
     import httpx
 
@@ -896,7 +937,9 @@ class QwenComfyProvider(BaseProvider):
         sampler_name: str = "euler",
         scheduler: str = "simple",
         timeout_sec: int = 900,
-        unet_name: str = "qwen-image-2.1-Q5_K_M.gguf",
+        unet_name: str = "qwen-image-2.1-Q6_K.gguf",
+        clip_device: str = "default",
+        cache_device: str = "gpu",
     ):
         self.base_url = base_url.rstrip("/")
         self.workflow_path = Path(
@@ -909,7 +952,9 @@ class QwenComfyProvider(BaseProvider):
         self.sampler_name = sampler_name or "euler"
         self.scheduler = scheduler or "simple"
         self.timeout_sec = max(60, int(timeout_sec))
-        self.unet_name = (unet_name or "qwen-image-2.1-Q5_K_M.gguf").strip()
+        self.unet_name = (unet_name or "qwen-image-2.1-Q6_K.gguf").strip()
+        self.clip_device = (clip_device or "default").strip()
+        self.cache_device = (cache_device or "gpu").strip()
 
     def _load_workflow(self) -> dict:
         raw = json.loads(self.workflow_path.read_text(encoding="utf-8"))
@@ -1087,6 +1132,10 @@ class QwenComfyProvider(BaseProvider):
         workflow = self._load_workflow()
         # UnetLoaderGGUF
         workflow["1"]["inputs"]["unet_name"] = self.unet_name
+        # CLIPLoader：文本编码器设备（本机版本仅支持 default / cpu，default 即优先 GPU）
+        workflow["2"]["inputs"]["device"] = self.clip_device
+        # QwenImage21Cache：缓存设备（auto / gpu / cpu / off）
+        workflow["6"]["inputs"]["device"] = self.cache_device
         # LoadImage
         workflow["4"]["inputs"]["image"] = stored_name
         # TextEncodeQwenImage21：Autogrow 必须用点号键 images.image_1
@@ -1271,3 +1320,124 @@ def _style_filter(img: Image.Image, style_id: str) -> Image.Image:
 SEPIA = [0.393, 0.769, 0.189, 0, 0.349, 0.686, 0.168, 0, 0.272, 0.534, 0.131, 0]
 TEAL_MAGENTA = [0.95, 0.0, 0.25, 0, 0.0, 1.0, 0.0, 0, 0.25, 0.0, 1.1, 0]
 WARM = [1.05, 0.08, 0.04, 0, 0.0, 0.98, 0.05, 0, 0.0, 0.0, 0.92, 0]
+
+
+# =============================================================================
+# 5. 本机 ComfyUI · Wan 2.2 TI2V-5B（图生视频）
+# =============================================================================
+class WanComfyProvider(QwenComfyProvider, BaseVideoProvider):
+    """通过本机 ComfyUI 原生 Wan 2.2 节点做图生视频。"""
+
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8188",
+        workflow_path: Optional[Path] = None,
+        steps: int = 10,
+        cfg: float = 5.0,
+        sampler_name: str = "uni_pc",
+        scheduler: str = "simple",
+        shift: float = 8.0,
+        fps: int = 24,
+        width: int = 704,
+        height: int = 1280,
+        length: int = 121,
+        timeout_sec: int = 1800,
+        unet_name: str = "wan2.2_ti2v_5B_fp16.safetensors",
+        clip_name: str = "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        vae_name: str = "wan2.2_vae.safetensors",
+    ):
+        BaseVideoProvider.__init__(self)
+        self.base_url = base_url.rstrip("/")
+        self.workflow_path = Path(
+            workflow_path
+            or (Path(__file__).resolve().parent / "workflows" / "wan22_i2v_api.json")
+        )
+        self.steps = max(1, int(steps))
+        self.cfg = float(cfg)
+        self.sampler_name = sampler_name or "uni_pc"
+        self.scheduler = scheduler or "simple"
+        self.shift = float(shift)
+        self.fps = max(1, int(fps))
+        self.width = max(64, int(width) // 16 * 16)
+        self.height = max(64, int(height) // 16 * 16)
+        self.length = max(1, int(length))
+        self.timeout_sec = max(60, int(timeout_sec))
+        self.unet_name = unet_name.strip()
+        self.clip_name = clip_name.strip()
+        self.vae_name = vae_name.strip()
+
+    def _download_output(self, history_entry: dict, out_path: Path) -> None:
+        import httpx
+
+        outputs = history_entry.get("outputs") or {}
+        meta = None
+        for node_out in outputs.values():
+            for key in ("videos", "gifs", "images"):
+                items = node_out.get(key) or []
+                if items:
+                    meta = items[0]
+                    break
+            if meta:
+                break
+        if not meta:
+            raise RuntimeError(f"ComfyUI 历史无输出视频：{outputs!r}")
+
+        params = {
+            "filename": meta["filename"],
+            "subfolder": meta.get("subfolder") or "",
+            "type": meta.get("type") or "output",
+        }
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with httpx.Client(timeout=300.0) as client:
+            r = client.get(f"{self.base_url}/view", params=params)
+            r.raise_for_status()
+            out_path.write_bytes(r.content)
+
+    def transform_video(self, image_bytes: bytes, template: dict, subject: str, out_path: Path, *, on_stage=_ignore_stage) -> None:
+        import httpx
+
+        prompt = _build_wan_prompt(template, subject)
+        logger.info(
+            "wan comfy url=%s unet=%s steps=%s cfg=%s %dx%d len=%d prompt=%r",
+            self.base_url, self.unet_name, self.steps, self.cfg,
+            self.width, self.height, self.length, prompt[:160],
+        )
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                client.get(f"{self.base_url}/system_stats").raise_for_status()
+        except Exception as exc:
+            raise RuntimeError(
+                f"无法连接本机 ComfyUI（{self.base_url}）。请先启动 ComfyUI：{exc}"
+            ) from exc
+
+        upload_name = f"aigc_{uuid.uuid4().hex[:12]}.jpg"
+        stored_name = self._upload_image(image_bytes, upload_name)
+
+        workflow = self._load_workflow()
+        workflow["37"]["inputs"]["unet_name"] = self.unet_name
+        workflow["38"]["inputs"]["clip_name"] = self.clip_name
+        workflow["39"]["inputs"]["vae_name"] = self.vae_name
+        workflow["4"]["inputs"]["image"] = stored_name
+        workflow["48"]["inputs"]["shift"] = self.shift
+        latent = workflow["55"]["inputs"]
+        latent["width"] = self.width
+        latent["height"] = self.height
+        latent["length"] = self.length
+        workflow["6"]["inputs"]["text"] = prompt
+        workflow["7"]["inputs"]["text"] = _build_wan_negative(template)
+        ks = workflow["3"]["inputs"]
+        ks["seed"] = int(uuid.uuid4().int % (2**31 - 1))
+        ks["steps"] = self.steps
+        ks["cfg"] = self.cfg
+        ks["sampler_name"] = self.sampler_name
+        ks["scheduler"] = self.scheduler
+        workflow["10"]["inputs"]["fps"] = self.fps
+
+        on_stage("rendering")
+        client_id = uuid.uuid4().hex
+        progress_ws = self._open_progress_ws(client_id)
+        prompt_id = self._queue_prompt(workflow, client_id)
+        history = self._wait_history(prompt_id, ws=progress_ws, on_stage=on_stage)
+
+        on_stage("saving")
+        self._download_output(history, out_path)

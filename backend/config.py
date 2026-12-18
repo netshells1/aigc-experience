@@ -45,6 +45,8 @@ def _normalize_provider_name(name: str) -> str:
         return "dreamina"
     if raw in {"qwen", "qwen_comfy", "qwen-comfy", "comfy", "comfyui", "qwen-image", "qwen_image"}:
         return "qwen"
+    if raw in {"wan", "wan22", "wan-2.2", "wan22_i2v", "wan-comfy"}:
+        return "wan"
     if raw in {"mock", "demo"}:
         return "mock"
     return "auto"
@@ -80,16 +82,49 @@ DREAMINA_VIDEO_CREDIT_CEILING = int(os.getenv("DREAMINA_VIDEO_CREDIT_CEILING", "
 
 # 本机 ComfyUI · Qwen-Image-2.1 GGUF（图生图）
 COMFYUI_URL = os.getenv("COMFYUI_URL", "http://127.0.0.1:8188").strip().rstrip("/")
-QWEN_STEPS = int(os.getenv("QWEN_STEPS", "16") or "16")
+QWEN_STEPS = int(os.getenv("QWEN_STEPS", "18") or "18")
 QWEN_CFG = float(os.getenv("QWEN_CFG", "1.0") or "1.0")
 QWEN_RESOLUTION = int(os.getenv("QWEN_RESOLUTION", "768") or "768")
 QWEN_SAMPLER = os.getenv("QWEN_SAMPLER", "euler").strip() or "euler"
 QWEN_SCHEDULER = os.getenv("QWEN_SCHEDULER", "simple").strip() or "simple"
 QWEN_TIMEOUT_SEC = int(os.getenv("QWEN_TIMEOUT_SEC", "1800") or "1800")
-# 默认 Q5_K_M；可改 Q4_K_M / Q6_K 等（需已下载到 models/qwen-image-2.1/unet/）
-QWEN_UNET_NAME = os.getenv("QWEN_UNET_NAME", "qwen-image-2.1-Q5_K_M.gguf").strip() or "qwen-image-2.1-Q5_K_M.gguf"
+# 默认 Q6_K；可改 Q5_K_M / Q4_K_M 等（需已下载到 models/qwen-image-2.1/unet/）
+QWEN_UNET_NAME = os.getenv("QWEN_UNET_NAME", "qwen-image-2.1-Q6_K.gguf").strip() or "qwen-image-2.1-Q6_K.gguf"
+# CLIP 文本编码器设备：default（优先 GPU）| cpu
+QWEN_CLIP_DEVICE = os.getenv("QWEN_CLIP_DEVICE", "default").strip() or "default"
+# Cache 节点设备：auto | gpu | cpu | off
+QWEN_CACHE_DEVICE = os.getenv("QWEN_CACHE_DEVICE", "gpu").strip() or "gpu"
+
+# ---------------- 本机 ComfyUI · Wan 2.2 TI2V-5B（图生视频） ----------------
+WAN_STEPS = int(os.getenv("WAN_STEPS", "10") or "10")
+WAN_CFG = float(os.getenv("WAN_CFG", "5.0") or "5.0")
+WAN_SAMPLER = os.getenv("WAN_SAMPLER", "uni_pc").strip() or "uni_pc"
+WAN_SCHEDULER = os.getenv("WAN_SCHEDULER", "simple").strip() or "simple"
+WAN_SHIFT = float(os.getenv("WAN_SHIFT", "8.0") or "8.0")
+WAN_FPS = int(os.getenv("WAN_FPS", "24") or "24")
+WAN_WIDTH = int(os.getenv("WAN_WIDTH", "704") or "704")
+WAN_HEIGHT = int(os.getenv("WAN_HEIGHT", "1280") or "1280")
+# 帧数 = 4*n+1；121 帧 ≈ 5 秒 @24fps
+WAN_LENGTH = int(os.getenv("WAN_LENGTH", "121") or "121")
+WAN_TIMEOUT_SEC = int(os.getenv("WAN_TIMEOUT_SEC", "1800") or "1800")
+WAN_UNET_NAME = os.getenv("WAN_UNET_NAME", "wan2.2_ti2v_5B_fp16.safetensors").strip() or "wan2.2_ti2v_5B_fp16.safetensors"
+WAN_CLIP_NAME = os.getenv("WAN_CLIP_NAME", "umt5_xxl_fp8_e4m3fn_scaled.safetensors").strip() or "umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+WAN_VAE_NAME = os.getenv("WAN_VAE_NAME", "wan2.2_vae.safetensors").strip() or "wan2.2_vae.safetensors"
 
 _FORCE_MOCK = _truthy(os.getenv("MOCK_MODE", ""))
+
+
+def _comfyui_available() -> bool:
+    """本机 ComfyUI 是否有响应（用于 auto 选择图生视频引擎）。"""
+    import socket
+    from urllib.parse import urlparse
+
+    parsed = urlparse(COMFYUI_URL or "http://127.0.0.1:8188")
+    try:
+        with socket.create_connection((parsed.hostname or "127.0.0.1", parsed.port or 8188), timeout=0.5):
+            return True
+    except OSError:
+        return False
 
 
 def find_dreamina_bin() -> Optional[str]:
@@ -142,17 +177,22 @@ def resolve_provider(kind: str = "image") -> str:
         return "mock"
     if choice == "dreamina":
         return "dreamina"
+    if choice == "wan":
+        # Wan 仅支持图生视频
+        return "wan" if kind == "video" else "mock"
     if choice == "qwen":
         # qwen 仅支持图生图；视频侧若被误配则回退
         return "qwen" if kind == "image" else "mock"
     if choice == "ark":
         return "ark" if ARK_API_KEY else "mock"
 
-    # auto 模式：优先使用已配置密钥的火山方舟，其次自动检测即梦 CLI，否则走演示模式
+    # auto 模式：优先使用已配置密钥的火山方舟，其次自动检测即梦 CLI / 本机 ComfyUI，否则走演示模式
     if ARK_API_KEY:
         return "ark"
     if find_dreamina_bin():
         return "dreamina"
+    if kind == "video" and _comfyui_available():
+        return "wan"
     return "mock"
 
 

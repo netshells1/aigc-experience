@@ -9,7 +9,8 @@ from huggingface_hub import hf_hub_download
 ROOT = Path(__file__).resolve().parent.parent / "models" / "qwen-image-2.1"
 
 JOBS = [
-    # 默认用 Q5_K_M（比 Q4 更清晰；16GB 机器优先于 Q6）
+    # 默认用 Q6_K（更高量化，画质更好；显存/内存紧可退回 Q5_K_M / Q4_K_M）
+    ("unsloth/Qwen-Image-2.1-GGUF", "qwen-image-2.1-Q6_K.gguf", ROOT / "unet"),
     ("unsloth/Qwen-Image-2.1-GGUF", "qwen-image-2.1-Q5_K_M.gguf", ROOT / "unet"),
     ("unsloth/Qwen-Image-2.1-GGUF", "qwen-image-2.1-Q4_K_M.gguf", ROOT / "unet"),
     ("Comfy-Org/Qwen-Image-2.1", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", ROOT / "text_encoders"),

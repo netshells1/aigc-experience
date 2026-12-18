@@ -31,6 +31,7 @@ from .providers import (
     MockProvider,
     MockVideoProvider,
     QwenComfyProvider,
+    WanComfyProvider,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -110,6 +111,8 @@ elif IMAGE_MODE == "qwen":
         scheduler=config.QWEN_SCHEDULER,
         timeout_sec=config.QWEN_TIMEOUT_SEC,
         unet_name=config.QWEN_UNET_NAME,
+        clip_device=config.QWEN_CLIP_DEVICE,
+        cache_device=config.QWEN_CACHE_DEVICE,
     )
     logger.info(
         "图生图运行在本机 Qwen-Image-2.1 ComfyUI 模式，url=%s steps=%s res=%s",
@@ -144,6 +147,27 @@ elif VIDEO_MODE == "dreamina":
         video_credit_ceiling=config.DREAMINA_VIDEO_CREDIT_CEILING,
     )
     logger.info("图生视频运行在即梦官方 CLI 模式，model=%s", config.DREAMINA_VIDEO_MODEL)
+elif VIDEO_MODE == "wan":
+    video_provider = WanComfyProvider(
+        base_url=config.COMFYUI_URL,
+        steps=config.WAN_STEPS,
+        cfg=config.WAN_CFG,
+        sampler_name=config.WAN_SAMPLER,
+        scheduler=config.WAN_SCHEDULER,
+        shift=config.WAN_SHIFT,
+        fps=config.WAN_FPS,
+        width=config.WAN_WIDTH,
+        height=config.WAN_HEIGHT,
+        length=config.WAN_LENGTH,
+        timeout_sec=config.WAN_TIMEOUT_SEC,
+        unet_name=config.WAN_UNET_NAME,
+        clip_name=config.WAN_CLIP_NAME,
+        vae_name=config.WAN_VAE_NAME,
+    )
+    logger.info(
+        "图生视频运行在本机 Wan 2.2 TI2V-5B ComfyUI 模式，url=%s %dx%d len=%d",
+        config.COMFYUI_URL, config.WAN_WIDTH, config.WAN_HEIGHT, config.WAN_LENGTH,
+    )
 else:
     video_provider = MockVideoProvider()
     logger.warning("图生视频运行在演示模式(MockVideo)")
@@ -226,12 +250,16 @@ def health():
         "model": (
             config.ARK_MODEL
             if IMAGE_MODE == "ark"
-            else (config.DREAMINA_IMAGE_MODEL if IMAGE_MODE == "dreamina" else "mock")
+            else (config.DREAMINA_IMAGE_MODEL if IMAGE_MODE == "dreamina" else (config.QWEN_UNET_NAME if IMAGE_MODE == "qwen" else "mock"))
         ),
         "video_model": (
             config.ARK_VIDEO_MODEL
             if VIDEO_MODE == "ark"
-            else (config.DREAMINA_VIDEO_MODEL if VIDEO_MODE == "dreamina" else "mock")
+            else (
+                config.DREAMINA_VIDEO_MODEL
+                if VIDEO_MODE == "dreamina"
+                else (config.WAN_UNET_NAME if VIDEO_MODE == "wan" else "mock")
+            )
         ),
         "pickup_url": config.PICKUP_URL,
     }
@@ -389,8 +417,17 @@ def get_photo(code: str):
 
 
 # ---------------- 静态资源 / 页面 ----------------
+class _NoCacheStaticFiles(StaticFiles):
+    """静态资源禁用缓存，保证前端改动刷新即生效。"""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
+
+
 app.mount("/output", StaticFiles(directory=str(config.OUTPUT_DIR)), name="output")
-app.mount("/assets", StaticFiles(directory=str(config.FRONTEND_DIR / "assets")), name="assets")
+app.mount("/assets", _NoCacheStaticFiles(directory=str(config.FRONTEND_DIR / "assets")), name="assets")
 
 
 @app.get("/")

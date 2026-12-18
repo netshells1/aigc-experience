@@ -36,3 +36,7 @@ Thumbs.db
 # Node (if a frontend build is added later)
 node_modules/
 dist/
+
+# Local logs
+/logs/
+

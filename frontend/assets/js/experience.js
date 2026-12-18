@@ -316,8 +316,10 @@
     return names[id] || '';
   }
 
+  const LIVE_MODES = ['ark', 'dreamina', 'qwen', 'wan', 'local'];
+
   function modeLabelForProvider(prov) {
-    if (prov !== 'ark' && prov !== 'dreamina') return t('mode.demo');
+    if (!LIVE_MODES.includes(prov)) return t('mode.demo');
     return t('mode.connected');
   }
 
@@ -331,7 +333,7 @@
       return;
     }
     const live = [serverHealth.image_mode, serverHealth.video_mode].some(
-      (mode) => mode === 'ark' || mode === 'dreamina',
+      (mode) => LIVE_MODES.includes(mode),
     );
     label.textContent = live ? t('mode.connected') : t('mode.demo');
   }
