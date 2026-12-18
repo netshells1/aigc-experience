@@ -96,7 +96,7 @@ QWEN_CLIP_DEVICE = os.getenv("QWEN_CLIP_DEVICE", "default").strip() or "default"
 QWEN_CACHE_DEVICE = os.getenv("QWEN_CACHE_DEVICE", "gpu").strip() or "gpu"
 
 # ---------------- 本机 ComfyUI · Wan 2.2 TI2V-5B（图生视频） ----------------
-WAN_STEPS = int(os.getenv("WAN_STEPS", "10") or "10")
+WAN_STEPS = int(os.getenv("WAN_STEPS", "20") or "20")
 WAN_CFG = float(os.getenv("WAN_CFG", "5.0") or "5.0")
 WAN_SAMPLER = os.getenv("WAN_SAMPLER", "uni_pc").strip() or "uni_pc"
 WAN_SCHEDULER = os.getenv("WAN_SCHEDULER", "simple").strip() or "simple"

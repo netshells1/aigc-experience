@@ -184,28 +184,49 @@ def _build_video_prompt(template: dict, subject: str) -> str:
     return text.strip()[:2000]
 
 
+def _fit_wan_size(image_bytes: bytes, max_width: int, max_height: int) -> tuple[int, int]:
+    """按原图宽高比在 max 范围内缩放，返回 16 的倍数尺寸（Wan 要求）。"""
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(image_bytes)) as im:
+            w, h = im.size
+    except Exception:
+        return max_width, max_height
+    if not w or not h:
+        return max_width, max_height
+    aspect = w / h
+    # 以高度为基准，宽度不超过上限；横图则以宽度为基准
+    height = max_height
+    width = height * aspect
+    if width > max_width:
+        width = max_width
+        height = width / aspect
+    width = max(16, int(round(width / 16)) * 16)
+    height = max(16, int(round(height / 16)) * 16)
+    return width, height
+
+
 def _build_wan_prompt(template: dict, subject: str) -> str:
-    """Wan 2.2 的提示词：详细的画面、动作、运镜与光影描述。"""
+    """Wan 2.2 的提示词：像官方示例一样，用一段自然语言描述画面、动作、运镜与光影。"""
     if template.get("fixed_prompt"):
         return template["prompt"]
     who = subject or "this person"
     raw = template["prompt"].format(subject=who)
     name = template.get("name_zh") or template.get("name") or ""
-    desc = template.get("desc") or template.get("desc_zh") or ""
-    scene = f"场景主题「{name}」" if name else "电影感场景"
-    mood = f"，{desc}" if desc else ""
+    desc = template.get("desc_zh") or template.get("desc") or ""
+    # 风格名/描述只作为氛围线索，不写成「场景主题：xxx」的元指令
+    theme = ""
+    if name or desc:
+        theme = f"{name}，{desc}。" if desc else f"{name}。"
     text = (
-        f"单镜头电影级视频，9:16 竖屏构图，主角就是参考照片里的同一个人："
-        f"五官比例、脸型、发型与辨识特征高度一致，不要换脸，不要美化成另一个人。"
-        f"{scene}{mood}。"
-        f"画面内容：{raw} "
-        f"第 1 帧起人物就完整地出现在新场景里：彻底替换原照片的背景，原图的墙面、家具、室内环境和构图全部丢弃，"
-        f"换成与主题一致的全新场景，背景有景深层次，环境光影、道具与氛围都与主题统一。"
-        f"人物比例：全身或半身构图，头身比自然，人物在画面中的占比适中（半身约占画面高度的三分之二），"
-        f"不要大头贴脸特写，也不要人物过大顶满画面或过小，头、肩、身体的衔接自然。"
-        f"动作：自然连续，表情与眼神有细微变化，发丝和衣角随微风轻动，人物有呼吸起伏，动作幅度适中不过快。"
-        f"运镜：缓慢平稳，景深浅、焦点始终在人物面部。"
-        f"光影与质感：柔和电影级布光，主体清晰，色彩统一，高细节，8K 质感，无闪烁、无变形。"
+        f"{theme}{raw} "
+        f"{who}与参考照片是同一个人，五官、脸型、发型和辨识特征保持一致，"
+        f"人物自然地站在新场景中，原照片的背景和室内环境被完整替换为主题相符的环境。"
+        f"半身构图，头身比自然，人物占画面约三分之二高度。"
+        f"动作缓慢连贯，表情与眼神有细微变化，发丝随微风轻动。"
+        f"镜头平稳缓慢地推进，浅景深，焦点在人物面部。"
+        f"柔和的电影级布光，色彩统一，画面高细节、清晰稳定，无闪烁与变形。"
     )
     return text.strip()[:1000]
 
@@ -1420,8 +1441,11 @@ class WanComfyProvider(QwenComfyProvider, BaseVideoProvider):
         workflow["4"]["inputs"]["image"] = stored_name
         workflow["48"]["inputs"]["shift"] = self.shift
         latent = workflow["55"]["inputs"]
-        latent["width"] = self.width
-        latent["height"] = self.height
+        # 按输入图片的宽高比自动匹配分辨率（保持宽或高为基准，取 16 的倍数），
+        # 避免把人物强行拉伸到固定的 704x1280 而变形。
+        width, height = _fit_wan_size(image_bytes, self.width, self.height)
+        latent["width"] = width
+        latent["height"] = height
         latent["length"] = self.length
         workflow["6"]["inputs"]["text"] = prompt
         workflow["7"]["inputs"]["text"] = _build_wan_negative(template)
