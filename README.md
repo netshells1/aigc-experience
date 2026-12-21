@@ -4,7 +4,7 @@
 
 **一张照片，百种风格与动态大片 · One photo, every style & motion**
 
-上传 / 摄像头拍照 → 选择「图生图风格」或「图生视频模板」→ 火山方舟 / 即梦 CLI 双引擎生成 → 取件码入库取件。
+上传或拍摄照片 → 选择照片风格或视频模板 → 本机或在线生成 → 凭编号取件。
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10+-green.svg)](https://www.python.org/)
@@ -21,15 +21,22 @@
 面向活动 / 体验场景的「照片变身」小应用：
 
 - 上传照片，或**调用系统摄像头拍照**（自带前端正脸姿态检测）
-- 拍完照后并列双模式：**🎨 图生图（23 种风格，`styles.yaml`）** / **🎬 图生视频（12 种动态模板，`video_templates.yaml`）**
-- 支持**双引擎一键切换**：
+- 拍完照可选 **🎨 图生图（`styles.yaml`）** 或 **🎬 图生视频（13 种动态模板，`video_templates.yaml`）**
+- 图片和视频可分别选择生成引擎
+  - **本机生成** 使用 Qwen-Image-2.1-Turbo 和 Wan2.2-TI2V-5B
   - **火山方舟 API**：图生图 `doubao-seedream` + 图生视频 `doubao-seedance`
   - **即梦官方 CLI（`dreamina`）**：直接消耗个人即梦账号积分，支持图生图与图生视频
-- 生成后展示**结果图 / 在线播放视频 + 取件码**（风格索引 `001`–`023`，模板索引 `101`–`112`）
+- 提交后先显示取件码，生成完成后可查看图片或播放视频（模板索引 `101`–`113`）
 - 编号写入 **SQLite**，取件页 `/pickup` 可按编号查询预览并下载 `.jpg` / `.mp4`
 - 未配置密钥时自动进入**演示模式**（Pillow 滤镜图 + FFmpeg 平滑推镜演示视频）
 
 ## 快速开始
+
+克隆前请安装 Git LFS。已有工作副本可运行 `git lfs pull` 获取视频和写真模板原图。
+
+仓库不包含模型权重。使用拍照或上传人像校验前，请下载 [MediaPipe Face Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task)，保存为 `frontend/assets/vendor/face_landmarker.task`。本地生成所用的 Qwen 和 Wan 需另外部署。
+
+Windows 的 `一键启动.bat` 同时启动体验端和取件端，需要在项目同级目录部署 `aigc-pickup`，并分别创建两个项目的 `.venv`。单独启动体验端可按以下步骤操作。
 
 ```bash
 cd aigc-experience
@@ -45,7 +52,22 @@ python run.py
 - 生成页：`/`
 - 取图页：`/pickup`
 
-### 配置真实生成（支持火山方舟 / 即梦 CLI 切换）
+### 配置真实生成
+
+#### Windows 本机通义万相
+
+在已部署模型的电脑上双击 `一键启动.bat`，打开 [竖屏体验页](http://localhost:8000/portrait)。在 `.env` 中单独指定视频引擎，图片仍使用原有配置。
+
+```dotenv
+VIDEO_PROVIDER=wan_local
+WAN_LOCAL_DIR=D:/AIGC-Local/Wan2.2-TI2V-5B
+```
+
+- `model/` 保存 [Wan2.2-TI2V-5B-Diffusers 官方权重](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/tree/b8fff7315c768468a5333511427288870b2e9635)。`runtime/Scripts/python.exe` 是独立的 CUDA 运行环境，版本清单在部署目录的 `requirements.lock`。系统需能运行支持 libx264 的 FFmpeg。
+- 在本机选择视频模板后，程序通过标准输入把照片交给 `backend/wan_worker.py`，无需保存临时原图。首次运行从官方权重生成约 10 GB 的 `wan22-bf16/` 缓存，后续按层加载。更换模型时请使用独立部署目录，避免复用旧缓存。
+- 点击「动态视频」后，程序按照片比例裁切并作为首帧，结合所选模板的文字生成 5 秒无声 MP4（24 fps）。例如 3∶4 照片输出 384×512。预览片仅供选模板时参考，不参与动作迁移。
+- 图片和视频共用单个 GPU 队列。开始视频前释放闲置的本机 Qwen 权重。视频任务结束后独立进程退出，下次生图自动重新加载 Qwen。无需另开视频端口。单机请运行一个体验端进程。
+- 视频生成仅接受本机同源请求。生成失败时保留编号，不会改用云端。可检查部署目录的 `wan.log`。若要恢复原在线模式，将 `VIDEO_PROVIDER` 改为 `dreamina`，待任务完成后重启体验端。通过 [服务状态](http://localhost:8000/api/health) 查看实际的 `video_mode` 和 `video_model`。
 
 #### 方式 A：火山方舟 API（企业/开发者按量计费）
 1. 在 [方舟 API Key 管理](https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey) 创建 Key  
@@ -100,16 +122,30 @@ output/
 
 ## 风格与提示词
 
-提示词库在 **`styles.yaml`**，按文件顺序对应风格编号：
+### 本机精品写真
+
+在已经部署本地 Qwen 的 Windows 电脑上，将 `IMAGE_PROVIDER` 设为 `qwen_local`，并把 `QWEN_LOCAL_DIR` 指向包含 `engine.py`、`model` 和 `runtime/Scripts/python.exe` 的目录。写真进程需要运行环境安装 Pillow 和 PyYAML。拍照或上传照片后，选择「精品写真」即可查看六套造型。生成页的「全部」与取件页也会优先展示这六套。
+
+- 展示和推理共用由即梦 8K 原图导出的 900 × 1200 样片，放在 `frontend/assets/previews/styles/<id>.jpg`。不需要在线调用即梦，也不需要向体验端部署 8K 原件。
+- `styles.yaml` 中 `qwen_reference: true` 表示双图生成。`qwen_face_box` 为模板人脸区域的左、上、右、下边界，按图片宽高归一化至 0–1。替换样片时需重新校准该区域。默认在推理时模糊此处，显示的样片保持完整。
+- 对容易出现头身角度不一致的造型，可用归一化的 `qwen_detail_box` 只截取服装、道具或背景，让模型重新安排头颈、肩宽和光线。例如东方剑客取画面右侧的剑柄与竹林，未来机甲取肩甲与霓虹，冰雪仙境取下半幅的绣燕披风。此区域不可与 `qwen_face_box` 重叠。替换样片时同时校准两个区域，确认提示词描述的参考内容仍在截取范围内。
+- `frontend/assets/qwen-prompts.json` 保存本机提示词。图 1 提供布景和服装，图 2 为用户照片。请勿颠倒。模板由服务端按风格 ID 选择。
+- 精品写真独占本地生成队列，在独立的 Qwen 进程中推理。常规输出 768 × 1024，显存不足时尝试 576 × 768 一次。若 `QWEN_IMAGE_SIZE=576x768`，则直接使用小尺寸。异常可检查模型目录内的 `portraits.log`。普通风格仍走 8012 单图服务。
+
+### 风格编号
+
+`styles.yaml` 先按原有置顶设置分配编号，再将精品写真排到列表开头。不要调整旧风格的文件顺序或置顶设置，以免影响取件编号。体验端和取件端在启动时读取目录，新增样片后需要重启两个服务。
 
 | 编号 | 分类 | 风格 |
 |---|---|---|
-| 001–005 | 动漫 | 日漫·新海诚 / 吉卜力 / Q版 / 日系漫画 / 像素 |
-| 006–010 | 影视/3D | 皮克斯 / 黏土 / 乐高 / 潮玩手办 / 3D渲染 |
-| 011–014 | 艺术 | 油画 / 水彩 / 素描 / 浮世绘 |
-| 015–017 | 科幻 | 赛博朋克 / 机器人 / 机甲 |
-| 018–020 | 古风 | 国风写真 / 汉服 / 水墨 |
-| 021–023 | 趣味 | 猫咪 / 布偶娃娃 / 黄金雕像 |
+| 025–030 | 精品写真 | 泉州簪花 / 敦煌飞天 / 苗疆银饰 / 冰雪仙境 / 东方剑客 / 未来机甲 |
+| 001 | 古风 | 浅银国风换装 |
+| 002–006 | 动漫 | 日漫·新海诚 / 吉卜力 / Q版 / 日系漫画 / 像素 |
+| 007–011 | 影视/3D | 皮克斯 / 黏土 / 乐高 / 潮玩手办 / 3D渲染 |
+| 012–015 | 艺术 | 油画 / 水彩 / 素描 / 浮世绘 |
+| 016–018 | 科幻 | 赛博朋克 / 机器人 / 机甲 |
+| 019–021 | 古风 | 国风写真 / 汉服 / 水墨 |
+| 022–024 | 趣味 | 猫咪 / 布偶娃娃 / 黄金雕像 |
 
 新增风格：在 `styles.yaml` 末尾追加即可（编号按顺序自动递增）：
 
@@ -139,7 +175,7 @@ aigc-experience/
 ├── frontend/
 │   ├── index.html       # 生成页（上传/摄像头/风格/结果）
 │   └── pickup.html      # 取图页（编号查询/重制/风格编号一览）
-├── styles.yaml          # 23 种风格提示词
+├── styles.yaml          # 风格与写真配置
 ├── data/aigc_experience.db  # 本地数据库（运行后生成）
 ├── output/              # 生成图片：年/月/风格/编号.jpg
 ├── .env.example

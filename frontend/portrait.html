@@ -7,10 +7,11 @@
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; background: #030409; }
-    body { display: grid; place-items: center; overflow: hidden; }
+    body { position: relative; height: 100dvh; overflow: clip; }
     iframe {
-      display: block; visibility: hidden; width: min(100vw, calc(100dvh * 680 / 1209));
-      height: auto; aspect-ratio: 680 / 1209; border: 0; background: #05060b;
+      position: absolute; top: 50%; left: 50%; display: block; visibility: hidden;
+      width: 514px; height: 914px; border: 0; background: #05060b;
+      transform: translate(-50%, -50%) scale(var(--fit, 1));
     }
   </style>
 </head>
@@ -18,13 +19,18 @@
   <iframe id="portraitStudio" title="AIGC 竖屏创作" allow="camera; autoplay; clipboard-write; fullscreen"></iframe>
   <script>
     const studio = document.getElementById('portraitStudio');
+    // Keep layout and pointer coordinates in the same portrait reference space.
+    new ResizeObserver(([{ contentRect: { width, height } }]) => {
+      const fit = Math.min(width / studio.offsetWidth, height / studio.offsetHeight);
+      studio.style.setProperty('--fit', fit);
+    }).observe(document.body);
     studio.addEventListener('load', () => {
       const page = studio.contentDocument;
       if (!page || page.URL === 'about:blank') return;
       page.documentElement.dataset.portraitPage = 'studio';
       const sheet = page.createElement('link');
       sheet.rel = 'stylesheet';
-      sheet.href = '/assets/css/portrait.css?v=20261215Loader';
+      sheet.href = '/assets/css/portrait.css?v=20261221Studio';
       sheet.onload = sheet.onerror = () => { studio.style.visibility = 'visible'; };
       page.head.append(sheet);
       studio.contentWindow.addEventListener('pagehide', () => { studio.style.visibility = 'hidden'; }, { once: true });
@@ -35,10 +41,9 @@
         link.target = '_blank';
         link.rel = 'noopener';
       }
-      history.replaceState(null, '', '/portrait');
       document.title = 'AIGC Experience · 竖屏体验';
     });
-    studio.src = '/';
+    studio.src = '/portrait/content';
   </script>
 </body>
 </html>

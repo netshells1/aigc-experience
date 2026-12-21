@@ -79,6 +79,10 @@ def init_db() -> None:
         conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_photos_alias ON photos(short_alias)")
         if "pickup_seq" not in cols:
             conn.execute("ALTER TABLE photos ADD COLUMN pickup_seq INTEGER")
+        if "status" not in cols:
+            conn.execute(
+                "ALTER TABLE photos ADD COLUMN status TEXT NOT NULL DEFAULT 'ready'"
+            )
         conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_pickup_seq ON photos(style_code, pickup_seq)")
         # Historical sequences restarted each day. Retain already-issued lookup keys
         # and assign a continuous sequence without changing any stored media path.
@@ -145,8 +149,8 @@ def allocate_code(
         conn.execute(
             """
             INSERT INTO photos (
-                code, date_key, style_id, style_code, style_name, seq, file_name, media_type, created_at, pickup_seq
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                code, date_key, style_id, style_code, style_name, seq, file_name, media_type, created_at, pickup_seq, status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
             """,
             (code, date_key, style_id, style_code, style_name, next_seq, final_name, mtype, created_at, next_seq),
         )
@@ -160,7 +164,13 @@ def allocate_code(
             "file_name": final_name,
             "media_type": mtype,
             "created_at": created_at,
+            "status": "pending",
         }
+
+
+def set_photo_status(code: str, status: str) -> None:
+    with get_conn() as conn:
+        conn.execute("UPDATE photos SET status = ? WHERE code = ?", (status, code))
 
 
 def get_photo_by_code(code: str) -> Optional[dict[str, Any]]:

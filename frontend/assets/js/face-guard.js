@@ -1,9 +1,7 @@
 /* Front-face guard via MediaPipe Face Landmarker (Apache-2.0) */
 (() => {
-  const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
-  const WASM = `${CDN}/wasm`;
-  const MODEL =
-    'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  const VENDOR = '/assets/vendor';
+  const MODEL = `${VENDOR}/face_landmarker.task`;
 
   // Very loose side face; no extra pitch (up/down) gating
   const MAX_YAW = 0.58;
@@ -81,7 +79,7 @@
 
   async function ensureLib() {
     if (FaceLandmarker && FilesetResolver) return;
-    const mod = await import(`${CDN}/+esm`);
+    const mod = await import(`${VENDOR}/mp.js`);
     FaceLandmarker = mod.FaceLandmarker;
     FilesetResolver = mod.FilesetResolver;
   }
@@ -90,7 +88,7 @@
     await ensureLib();
     if (!landmarker) {
       loading = (async () => {
-        const vision = await FilesetResolver.forVisionTasks(WASM);
+        const vision = await FilesetResolver.forVisionTasks(VENDOR);
         landmarker = await FaceLandmarker.createFromOptions(vision, {
           baseOptions: {
             modelAssetPath: MODEL,

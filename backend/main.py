@@ -2,7 +2,7 @@
 
 FastAPI 服务：
   GET  /api/health
-  GET  /api/styles           图片风格列表（001–023）
+  GET  /api/styles           图片风格列表（含本机写真）
   GET  /api/video-templates  视频模板列表（101–112）
   POST /api/transform        图生图并登记 取件码
   POST /api/transform-video  图生视频并登记 取件码
@@ -23,6 +23,9 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, db
+from .album import router as album_router
+from .qwen_local import LocalQwenProvider
+from .wan_local import LocalWanProvider
 from .providers import (
     ArkSeedanceVideoProvider,
     ArkSeedreamProvider,
@@ -36,6 +39,7 @@ logger = logging.getLogger("aigc_experience")
 
 app = FastAPI(title="AIGC Experience", version="1.3.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.include_router(album_router)
 
 db.init_db()
 
@@ -44,10 +48,26 @@ with open(config.STYLES_FILE, encoding="utf-8") as f:
     LIBRARY = yaml.safe_load(f)
 STYLES = sorted(LIBRARY["styles"], key=lambda item: not item.get("pinned", False))
 STYLE_MAP = {s["id"]: s for s in STYLES}
+QWEN_PROMPTS_FILE = config.FRONTEND_DIR / "assets" / "qwen-prompts.json"
+
+
+def _qwen_prompts() -> dict:
+    # The local kiosk and /api/styles can pick up revised presets without a GPU restart.
+    with QWEN_PROMPTS_FILE.open(encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+for style_id, instruction in _qwen_prompts().items():
+    if style_id in STYLE_MAP:
+        STYLE_MAP[style_id]["qwen_prompt"] = instruction
+
 STYLE_CODES = {s["id"]: f"{i:03d}" for i, s in enumerate(STYLES, start=1)}
+# Display order must not renumber existing pickup codes.
+STYLES.sort(key=lambda item: not item.get("qwen_reference", False))
 DEFAULT_NEGATIVE = LIBRARY.get("common_negative", "")
 
 CATEGORIES = {
+    "portrait": {"zh": "精品写真", "en": "Portraits"},
     "anime": {"zh": "动漫", "en": "Anime"},
     "film3d": {"zh": "影视/3D", "en": "Film & 3D"},
     "art": {"zh": "艺术", "en": "Art"},
@@ -77,7 +97,10 @@ IMAGE_MODE = config.resolve_provider("image")
 VIDEO_MODE = config.resolve_provider("video")
 MODE = IMAGE_MODE  # 向下兼容旧字段
 
-if IMAGE_MODE == "ark":
+if IMAGE_MODE == "qwen_local":
+    provider = LocalQwenProvider(config.QWEN_LOCAL_DIR, config.QWEN_IMAGE_SIZE)
+    logger.info("本机图片评估模式，model=%s size=%s", provider.model, provider.size)
+elif IMAGE_MODE == "ark":
     provider = ArkSeedreamProvider(
         api_key=config.ARK_API_KEY,
         model=config.ARK_MODEL,
@@ -102,7 +125,10 @@ else:
     provider = MockProvider()
     logger.warning("图生图运行在演示模式(Mock)")
 
-if VIDEO_MODE == "ark":
+if VIDEO_MODE == "wan_local":
+    video_provider = LocalWanProvider(config.WAN_LOCAL_DIR, release_qwen=IMAGE_MODE == "qwen_local")
+    logger.info("本机图生视频 model=%s", video_provider.model)
+elif VIDEO_MODE == "ark":
     video_provider = ArkSeedanceVideoProvider(
         api_key=config.ARK_API_KEY,
         model=config.ARK_VIDEO_MODEL,
@@ -160,17 +186,26 @@ def _localize(item: dict, lang: str, codes_map: dict, cats_map: dict) -> dict:
         "category_en": cats_map.get(item["category"], {}).get("en", ""),
         "name": item["name_zh"] if lang == "zh" else item["name_en"],
         "desc": item["desc_zh"] if lang == "zh" else item["desc_en"],
-        "prompt": item["prompt"],
+        "prompt": item.get("qwen_prompt", item["prompt"]) if IMAGE_MODE == "qwen_local" else item["prompt"],
         "negative_prompt": item.get("negative_prompt", DEFAULT_NEGATIVE),
-        "duration": item.get("duration"),
+        "duration": (LocalWanProvider.duration if kind == "templates" and VIDEO_MODE == "wan_local"
+                     else item.get("duration")),
         "params": item.get("params", {}),
     }
 
 
-def _request_item(item: dict, prompt_override: str) -> dict:
-    if item.get("fixed_prompt") or not prompt_override.strip():
+def _request_item(item: dict, prompt_override: str, subject: str = "this person") -> dict:
+    override = prompt_override.strip()
+    if IMAGE_MODE == "qwen_local" and item.get("qwen_prompt"):
+        # Open kiosks can still submit the previous catalog's rendered English prompt.
+        instruction = _qwen_prompts().get(item["id"], item["qwen_prompt"])
+        defaults = ("", instruction, item["qwen_prompt"], item["prompt"],
+                    item["prompt"].replace("{subject}", subject or "this person"))
+        if item.get("fixed_prompt") or override in defaults:
+            return {**item, "prompt": instruction, "qwen_prompt": instruction, "fixed_prompt": True}
+    if item.get("fixed_prompt") or not override:
         return dict(item)
-    return {**item, "prompt": prompt_override.strip()}
+    return {**item, "prompt": override}
 
 
 def _photo_payload(record: dict) -> dict:
@@ -202,27 +237,34 @@ def health():
         "image_mode": IMAGE_MODE if IMAGE_MODE != "mock" else "demo",
         "video_mode": VIDEO_MODE if VIDEO_MODE != "mock" else "demo",
         "dreamina_cli_installed": bool(config.find_dreamina_bin()),
-        "styles": len(STYLES),
+        "styles": sum(1 for s in STYLES if IMAGE_MODE == "qwen_local" or not s.get("qwen_reference")),
         "video_templates": len(VIDEO_TEMPLATES),
-        "model": (
-            config.ARK_MODEL
-            if IMAGE_MODE == "ark"
-            else (config.DREAMINA_IMAGE_MODEL if IMAGE_MODE == "dreamina" else "mock")
-        ),
-        "video_model": (
-            config.ARK_VIDEO_MODEL
-            if VIDEO_MODE == "ark"
-            else (config.DREAMINA_VIDEO_MODEL if VIDEO_MODE == "dreamina" else "mock")
-        ),
+        "model": {
+            "ark": config.ARK_MODEL,
+            "dreamina": config.DREAMINA_IMAGE_MODEL,
+            "qwen_local": LocalQwenProvider.model,
+        }.get(IMAGE_MODE, "mock"),
+        "video_model": {
+            "ark": config.ARK_VIDEO_MODEL,
+            "dreamina": config.DREAMINA_VIDEO_MODEL,
+            "wan_local": LocalWanProvider.model,
+        }.get(VIDEO_MODE, "mock"),
         "pickup_url": config.PICKUP_URL,
     }
 
 
 @app.get("/api/styles")
 def list_styles(lang: str = "zh"):
+    current = _qwen_prompts() if IMAGE_MODE == "qwen_local" else {}
+    cards = [_localize(s, lang, STYLE_CODES, CATEGORIES) for s in STYLES
+             if IMAGE_MODE == "qwen_local" or not s.get("qwen_reference")]
+    for card in cards:
+        if card["id"] in current:
+            card["prompt"] = current[card["id"]]
     return {
-        "categories": [{"key": k, "name_zh": v["zh"], "name_en": v["en"]} for k, v in CATEGORIES.items()],
-        "styles": [_localize(s, lang, STYLE_CODES, CATEGORIES) for s in STYLES],
+        "categories": [{"key": k, "name_zh": v["zh"], "name_en": v["en"]} for k, v in CATEGORIES.items()
+                       if k != "portrait" or IMAGE_MODE == "qwen_local"],
+        "styles": cards,
     }
 
 
@@ -234,72 +276,103 @@ def list_video_templates(lang: str = "zh"):
     }
 
 
-def _generate_and_save(data, item, subject, item_code, is_video, on_stage):
-    item_id = item["id"]
+def _finish_saved_job(data, item, subject, record, is_video):
+    """编号已经发出。这里只负责把成片写到该编号，失败也保留编号。"""
     kind = "video" if is_video else "image"
-    tmp_dir = config.OUTPUT_DIR / "_tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-    suffix = ".mp4" if is_video else ".jpg"
-    tmp_path = tmp_dir / f"{item_id}_{uuid.uuid4().hex[:8]}{suffix}"
+    final_path = db.resolve_output_path(record["file_name"])
+    final_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = final_path.with_name(f".{final_path.name}.part")
     transform_media = video_provider.transform_video if is_video else provider.transform
     try:
-        try:
-            transform_media(data, item, subject or "this person", tmp_path, on_stage=on_stage)
-        except Exception as exc:
-            logger.exception("Generation failed (%s)", kind)
-            raise HTTPException(502, f"生成失败 / generation failed: {exc}") from exc
-        try:
-            record = db.allocate_code(item_id, item_code, item.get("name_zh") or item_id, media_type=kind)
-            final_path = db.resolve_output_path(record["file_name"])
-            final_path.parent.mkdir(parents=True, exist_ok=True)
-            tmp_path.replace(final_path)
-        except Exception as exc:
-            logger.exception("Failed to save result")
-            raise HTTPException(500, f"登记编号失败 / failed to allocate code: {exc}") from exc
+        transform_media(data, item, subject or "this person", tmp_path, on_stage=lambda _stage: None)
+        tmp_path.replace(final_path)
+        db.set_photo_status(record["code"], "ready")
+    except Exception:
+        logger.exception("Generation failed (%s) code=%s", kind, record["code"])
+        db.set_photo_status(record["code"], "failed")
+        raise
     finally:
         tmp_path.unlink(missing_ok=True)
-    mode = VIDEO_MODE if is_video else IMAGE_MODE
-    result = {**_photo_payload(record), "mode": mode if mode != "mock" else "demo"}
-    if is_video:
-        result["template_id"] = item_id
-    return result
+
+
+_background_jobs: set[asyncio.Task] = set()
+_local_gpu_slot = asyncio.Lock()
+
+
+def _with_status(record: dict) -> dict:
+    payload = _photo_payload(record)
+    path = db.resolve_output_path(record.get("file_name") or "")
+    status = record.get("status") or ("ready" if path.is_file() else "pending")
+    if status != "failed" and not path.is_file():
+        status = "pending"
+    payload["status"] = status
+    if status != "ready":
+        payload["media_url"] = ""
+        payload["image_url"] = ""
+        payload["video_url"] = ""
+    return payload
 
 
 async def _generation_response(request, data, item, subject, item_code, *, is_video):
-    args = (data, item, subject, item_code, is_video)
+    record = await run_in_threadpool(
+        db.allocate_code,
+        item["id"],
+        item_code,
+        item.get("name_zh") or item["id"],
+        "",
+        "video" if is_video else "image",
+    )
+    ticket = _with_status(record)
+
+    async def run_job():
+        try:
+            args = (data, item, subject, record, is_video)
+            mode = VIDEO_MODE if is_video else IMAGE_MODE
+            if mode in {"wan_local", "qwen_local"}:
+                async with _local_gpu_slot:
+                    await run_in_threadpool(_finish_saved_job, *args)
+            else:
+                await run_in_threadpool(_finish_saved_job, *args)
+        except Exception:
+            logger.exception("Background generation failed code=%s", record["code"])
+
+    job = asyncio.create_task(run_job())
+    _background_jobs.add(job)
+    job.add_done_callback(_background_jobs.discard)
+
     if "application/x-ndjson" not in request.headers.get("accept", ""):
-        return await run_in_threadpool(_generate_and_save, *args, lambda stage: None)
+        await asyncio.shield(job)
+        fresh = db.get_photo_by_code(record["code"]) or record
+        payload = _with_status(fresh)
+        if payload["status"] == "failed":
+            raise HTTPException(502, "生成失败 / generation failed")
+        mode = VIDEO_MODE if is_video else IMAGE_MODE
+        payload["mode"] = mode if mode != "mock" else "demo"
+        return payload
 
     async def stream():
-        loop = asyncio.get_running_loop()
-        events = asyncio.Queue()
-
-        def report(stage):
-            loop.call_soon_threadsafe(events.put_nowait, {"stage": stage})
-
-        async def produce():
-            try:
-                result = await run_in_threadpool(_generate_and_save, *args, report)
-                events.put_nowait({"result": result})
-            except HTTPException as exc:
-                events.put_nowait({"error": exc.detail})
-            except Exception:
-                logger.exception("Generation stream failed")
-                events.put_nowait({"error": "生成失败 / generation failed"})
-
-        worker = asyncio.create_task(produce())
-        try:
-            yield '{"stage":"preparing"}\n'
-            while True:
-                event = await events.get()
-                yield json.dumps(event, ensure_ascii=False) + "\n"
-                if "stage" not in event:
-                    break
-        finally:
-            await asyncio.shield(worker)
+        yield json.dumps({"ticket": ticket}, ensure_ascii=False) + "\n"
+        await asyncio.shield(job)
+        fresh = db.get_photo_by_code(record["code"]) or record
+        payload = _with_status(fresh)
+        mode = VIDEO_MODE if is_video else IMAGE_MODE
+        payload["mode"] = mode if mode != "mock" else "demo"
+        if payload["status"] == "failed":
+            yield json.dumps({"error": "生成失败，请记下编号后联系现场"}, ensure_ascii=False) + "\n"
+        else:
+            yield json.dumps({"result": payload}, ensure_ascii=False) + "\n"
 
     return StreamingResponse(stream(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+def _require_local_request(request: Request):
+    origin = request.headers.get("origin")
+    if (not request.client or request.client.host not in {"127.0.0.1", "::1"}
+            or request.url.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or request.headers.get("sec-fetch-site", "same-origin") != "same-origin"
+            or (origin and origin != str(request.base_url).rstrip("/"))):
+        raise HTTPException(403, "本机评估仅支持本机同源请求")
 
 
 @app.post("/api/transform")
@@ -310,7 +383,9 @@ async def transform(
     subject: str = Form("this person"),
     prompt: str = Form(""),
 ):
-    if style_id not in STYLE_MAP:
+    if IMAGE_MODE == "qwen_local":
+        _require_local_request(request)
+    if style_id not in STYLE_MAP or (STYLE_MAP[style_id].get("qwen_reference") and IMAGE_MODE != "qwen_local"):
         raise HTTPException(404, f"未知风格 / unknown style: {style_id}")
 
     data = await image.read()
@@ -319,7 +394,7 @@ async def transform(
     if len(data) > MAX_IMAGE_BYTES:
         raise HTTPException(413, "图片过大，请压缩到 15MB 以内 / image too large (max 15MB)")
 
-    style = _request_item(STYLE_MAP[style_id], prompt)
+    style = _request_item(STYLE_MAP[style_id], prompt, subject)
     style_code = STYLE_CODES[style_id]
     logger.info("transform image style=%s code=%s prompt=%r", style_id, style_code, style["prompt"][:120])
 
@@ -334,6 +409,8 @@ async def transform_video(
     subject: str = Form("this person"),
     prompt: str = Form(""),
 ):
+    if VIDEO_MODE == "wan_local":
+        _require_local_request(request)
     if template_id not in VIDEO_TEMPLATE_MAP:
         raise HTTPException(404, f"未知视频模板 / unknown video template: {template_id}")
 
@@ -355,10 +432,7 @@ def get_photo(code: str):
     record = db.get_photo_by_code(code)
     if not record:
         raise HTTPException(404, "未找到该编号 / code not found")
-    file_path = db.resolve_output_path(record["file_name"])
-    if not file_path.exists():
-        raise HTTPException(404, "媒体文件不存在 / media file missing")
-    return _photo_payload(record)
+    return _with_status(record)
 
 
 # ---------------- 静态资源 / 页面 ----------------
@@ -366,8 +440,8 @@ app.mount("/output", StaticFiles(directory=str(config.OUTPUT_DIR)), name="output
 app.mount("/assets", StaticFiles(directory=str(config.FRONTEND_DIR / "assets")), name="assets")
 
 
-@app.get("/")
-def index():
+@app.get("/portrait/content", include_in_schema=False)
+def portrait_content():
     return FileResponse(
         config.FRONTEND_DIR / "index.html",
         headers={"Cache-Control": "no-cache"},
@@ -383,6 +457,7 @@ def pickup_redirect():
     return RedirectResponse(url=target, status_code=307)
 
 
+@app.get("/")
 @app.get("/portrait")
 def portrait_page():
     return FileResponse(

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光影旅人 · 六套主题写真</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5efe6;background:#151616;font:15px/1.6 "Microsoft YaHei",sans-serif}main{max-width:1240px;margin:0 auto;padding:44px 4vw 64px}header,nav,figcaption,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #ffffff30}h1,h2{font-family:Georgia,SimSun,serif;letter-spacing:.1em;font-weight:500;margin:0}h1{font-size:clamp(30px,4vw,50px)}small,.no{font:12px Georgia,serif;letter-spacing:.19em;color:#dbb892}nav{margin:22px 0}nav div{display:flex;gap:6px}p{color:#bbb8b0;font-size:13px;margin:0}button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid #ffffff40;padding:7px 16px;border-radius:3px;text-decoration:none}button:hover,a:hover,button[aria-pressed=true]{background:#f4e9d7;color:#252321}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 18px}figure{margin:0;min-width:0}figure button{padding:0;border:0;display:block;width:100%;overflow:hidden;border-radius:0}img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#212121}figcaption{padding-top:10px;gap:4px}figcaption b{font:21px SimSun,serif;letter-spacing:.06em}figcaption .no{margin-right:10px}.sub{color:#b0aaa1;font-size:13px}footer{margin-top:36px;border-top:1px solid #ffffff30;padding-top:22px}dialog{color:inherit;background:#161616;border:1px solid #ffffff40;margin:auto;width:min(96vw,1550px);padding:16px 20px;max-height:96vh}dialog::backdrop{background:#000d}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.trio img{max-height:70vh;object-fit:contain}.trio a{display:block;padding:0;border:0}.trio p{text-align:center;margin-top:6px}.actions button{padding:5px 12px}h2{font-size:24px}body:has(dialog[open]){overflow:hidden}@media(max-width:850px){section{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:1fr}.trio figure:last-child{order:-1}nav div{flex-wrap:wrap}button,a{padding:6px 10px;font-size:14px}}@media(max-width:490px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div><small>PORTRAIT STUDIES　 /　 01 — 06</small><h1>光影旅人</h1></div><p>即梦 · 主题写真选片集<br>竖幅 3∶4　/　六套造型</p></header>
+<nav><div id="versions"></div><p>点击照片，比较三版构图</p></nav>
+<section id="grid"></section>
+<footer><p>浏览使用轻量预览，原图为即梦输出的 PNG 文件。</p><a href="https://jimeng.jianying.com/ai-tool/ai-canvas/20dfa76f-692e-4991-937d-1639e31017e0">即梦画布 ↗</a></footer>
+</main>
+<dialog id="view"><div class="actions"><h2 id="title"></h2><button id="closeBtn">关闭 ×</button></div><div class="trio" id="three"></div><div class="actions"><button id="prev">← 上一套</button><a download id="download">保存 8K 原图</a><button id="next">下一套 →</button></div></dialog>
+<script>
+const data=[["泉州簪花","土楼海棠梦","01_zanhua"],["敦煌飞天","反照鸣沙","02_dunhuang"],["苗疆银饰","雾隐青山","03_miao"],["冰雪仙境","玉阙初晴","04_ice"],["东方剑客","雨过天青","05_swordsman"],["未来机甲","蓝焰归航","06_mecha"]];
+const modes=[['v1','首稿','1728 × 2304'],['v2','精修','1728 × 2304'],['8K','8K 定稿','7008 × 9344']];
+const find=id=>document.getElementById(id), modal=find('view');
+let active=0;
+function src(i,v,raw=false){return raw?modes[v][0]+'/'+data[i][2]+'.png':'preview/'+(v===2?'':modes[v][0]+'_')+data[i][2]+'.jpg'}
+function render(v){
+ find('versions').innerHTML=[2,1,0].map(j=>'<button aria-pressed="'+(v===j)+'" onclick="render('+j+')">'+modes[j][1]+'</button>').join('');
+ find('grid').innerHTML=data.map(([n,s,f],i)=>'<figure><button onclick="show('+i+')"><img src="'+src(i,v)+'" alt="对比'+n+'三版"></button><figcaption><div><span class="no">0'+(i+1)+'</span><b>'+n+'</b></div><span class="sub">'+(v===2?s:modes[v][1])+'</span></figcaption></figure>').join('')
+}
+function show(i){active=(i+6)%6;find('title').textContent=data[active][0]+' · '+data[active][1];
+ find('download').href=src(active,2,true);
+ find('three').innerHTML=modes.map(([f,n,d],v)=>'<figure><a target="_blank" href="'+src(active,v,true)+'"><img src="'+src(active,v)+'" alt="打开'+n+'原图"></a><p>'+n+'　'+d+' ↗</p></figure>').join('');
+ if(!modal.open)modal.showModal()}
+find('closeBtn').onclick=()=>modal.close();find('prev').onclick=()=>show(active-1);find('next').onclick=()=>show(active+1);
+document.addEventListener('keydown',e=>{if(modal.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(active+(e.key==='ArrowLeft'?-1:1))});render(2)
+</script></html>

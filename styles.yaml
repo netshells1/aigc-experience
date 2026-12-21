@@ -6,6 +6,7 @@
 # Each style = a hand-crafted prompt template. {subject} is replaced with the
 # subject of the uploaded photo (default "this person"), editable in the UI.
 #
+# qwen_seed — 本地预设使用经试片的随机种子，减少同一照片重复出图时的漂移。
 # params:
 #   scale — 即梦文本影响强度 0~1（越大越听 prompt、越不像原图）
 # =============================================================================
@@ -15,243 +16,311 @@ common_negative: "watermark, signature, text, lowres, blurry, deformed, extra fi
 styles:
   # ---------------- 动漫 Anime ----------------
   - id: anime
+    qwen_seed: 971777237
     emoji: 🌸
     category: anime
     name_zh: 日漫·新海诚
     name_en: Anime (Shinkai)
     desc_zh: 新海诚式唯美光影，天空与光斑
     desc_en: Makoto Shinkai's luminous skies & light rays
-    prompt: "A anime artwork of {subject}, Makoto Shinkai style, beautiful anime background, dramatic sky, light rays, anime screening, trending on artstation, high quality"
+    prompt: "Fully restyle {subject} as a Makoto Shinkai anime character (not a photo cutout): dramatic luminous sky with light shafts, crisp anime school-casual outfit, strong Shinkai anime face (large clear eyes, soft blush, translucent hair light), pose may change a lot (e.g. running toward the horizon, leaning on a railing under the sky, or turning with wind-blown hair), person blends into the lighting and atmosphere, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: vast dramatic sunset/blue Shinkai sky filling the frame, god-rays through clouds, distant city roofs and power lines, sparkling air particles — zero original room/street left; Makoto Shinkai anime — vast dramatic sky, volumetric light rays, distant city silhouette; redesign wardrobe into crisp anime school-casual or light coat with cel-shaded highlights; push face stylization hard into Shinkai anime (large luminous eyes, fine brows, soft blush, glowing hair rim light) style face first; only a light gender/age hint from <image1>; pose MAY change dramatically if it fits Shinkai mood: running toward the horizon, leaning on a railing under the sky, sitting on a rooftop edge looking up, or a wind-blown turn — large departure from source pose is encouraged when cinematic; match sky color grade and light direction so the figure belongs in the frame; proportions: balanced anime adult/teen figure with coordinated head-body scale (about 6–7.5 heads tall), neck and shoulders naturally connected; rich Shinkai face FX: luminous catchlights in large clear eyes, soft gradient blush, delicate nose tip highlight, glossy lip sheen, translucent hair strands with rim glow, subtle anime screen-tone on cheeks — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: &image_negative "watermark, signature, text, lowres, blurry, deformed, extra fingers, bad hands, disfigured, ugly, duplicate, oversaturated, photo cutout, cutout paste, unchanged photoreal face pasted on new background, floating subject, hard cutout edges, mismatched lighting, disproportionate head, oversized head on tiny body, pasted photo head, broken anatomy, mismatched head-body scale, same indoor room, same wall, same furniture, leftover source backdrop, partial background swap, background unchanged, photoreal source face unchanged, locked source face angle, passport face paste, style ignored, out-of-style photoreal face"
     params: { scale: 0.8 }
 
   - id: ghibli
+    qwen_seed: 2095760082
     emoji: 🏔️
     category: anime
     name_zh: 吉卜力
     name_en: Studio Ghibli
     desc_zh: 手绘宫崎骏，温暖童话质感
     desc_en: Hand-painted Hayao Miyazaki warmth
-    prompt: "A Studio Ghibli style artwork of {subject}, hand-painted, soft watercolor background, Hayao Miyazaki, whimsical, cozy, high quality"
+    prompt: "Fully restyle {subject} as a Studio Ghibli character (not a photo cutout): pastoral watercolor countryside, cozy handmade clothes, warm hand-painted Ghibli face, pose may change a lot (e.g. running through fields, carrying a basket, climbing a slope, or waving from a hillside), figure softly blended into the painted world, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: rolling green hills, wooden countryside house, fluffy watercolor clouds, wildflowers and soft distant mountains — zero original photo surroundings left; Studio Ghibli / Miyazaki — pastoral fields, wooden house, soft watercolor clouds; redesign into apron, cotton layers or simple workwear; redraw face with full Ghibli hand-painted softness, rounded features and warm tones (strong style, not photoreal); pose MAY change dramatically in Ghibli spirit: running through grass, carrying a basket, climbing a slope, sitting in a meadow, or waving from a hillside — large pose change OK when whimsical and warm; blend figure into watercolor light and soft edges so nothing looks pasted; proportions: cozy Ghibli figure with gentle rounded body and harmonious head size (not chibi unless intended), soft neck line; rich Ghibli face FX: warm hand-painted skin, soft rounded cheeks, gentle eye highlights, subtle freckle/warmth optional, painterly hair clumps and soft blush — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: chibi
+    qwen_seed: 1168523696
     emoji: 🧸
     category: anime
     name_zh: Q版萌化
     name_en: Chibi Kawaii
     desc_zh: 大头小身，超可爱Q版
     desc_en: Big head, tiny body, ultra cute
-    prompt: "A chibi kawaii artwork of {subject}, big head small body, super cute, adorable, vibrant colors, clean lineart, high quality"
+    prompt: "Fully restyle {subject} as a chibi kawaii character (not a photo cutout): pastel sticker backdrop, cute short outfit with bows, big-head tiny-body proportions and simplified cute face, pose may change a lot (e.g. mid-jump V-sign, spinning twirl, sitting hug-knees, or super-deformed action pose), figure integrated into the cute scene, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: bright pastel candy-color scene with soft blobs, stars/stickers, simple cute ground plane — no leftover photo walls or furniture; chibi kawaii — clean pastel or sticker-like backdrop; cute short outfit with bows/hoodie accessories; strong chibi face stylization (bigger rounder eyes, simplified features, rosy cheeks) with big-head tiny-body proportions; pose MAY change dramatically into chibi action: mid-jump V-sign, spinning twirl, sitting hug-knees, tumbling playfully, or super-deformed battle-cute stance — big pose freedom within kawaii logic; keep colors and line weight consistent so the character sits naturally in the cute scene; proportions: intentional chibi scale — big head tiny body but still coordinated (about 2–3 heads tall), cute short limbs, no photo-head paste; rich chibi face FX: oversized sparkling eyes with multi-layer highlights, rosy blush circles, tiny nose/mouth, glossy cute eye tears optional, simplified but expressive brows — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   - id: manga
+    qwen_seed: 325227886
     emoji: 🖋️
     category: anime
     name_zh: 日系漫画
     name_en: Manga
     desc_zh: 黑白网点漫画插画
     desc_en: B&W screentone manga illustration
-    prompt: "A manga illustration of {subject}, japanese comic style, clean lineart, screentone shading, dynamic composition, high quality"
-    negative_prompt: "color, watermark, signature, text, lowres, blurry, deformed, extra fingers, bad hands, disfigured, ugly, duplicate"
+    prompt: "Fully restyle {subject} as a black-and-white manga character (not a photo cutout): screentone sky or speed lines, comic wardrobe, full ink lineart face with screentone shading, pose may change a lot (e.g. full-body dash, coat-flare turn, fighting stance, or dramatic over-shoulder reveal), figure drawn as one coherent panel, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: full-bleed B&W manga panel backdrop with screentone sky, ink buildings or speed-line space — erase all source photo scenery; B&W Japanese manga — screentone sky, speed lines or ink street; school uniform, trench coat or comic jacket with clean line folds; full ink-line face with screentone shadows and sharp eye highlights (leave photoreal entirely); pose MAY change dramatically like a manga panel: full-body dash, coat-flare spin, fighting ready stance, crouch, or over-shoulder reveal — large action poses encouraged, not the source photo stance; unify ink weight and screentone so character and background read as one panel; proportions: clean manga figure with balanced head-to-body scale for the panel (typically 6–8 heads), coherent ink silhouette; rich manga face FX: sharp ink line eyes with white sparkle highlights, screentone cheek shadows, dramatic brow shapes, speed-line emphasis optional, crisp hair ink clumps — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: "color, watermark, signature, text, lowres, blurry, deformed, extra fingers, bad hands, disfigured, ugly, duplicate, photo cutout, disproportionate head, pasted photo head, broken anatomy, background unchanged, leftover source backdrop, same room, photoreal source face unchanged, locked source face angle, style ignored"
     params: { scale: 0.8 }
 
   - id: pixel
+    qwen_seed: 259198809
     emoji: 👾
     category: anime
     name_zh: 像素风
     name_en: Pixel Art
     desc_zh: 8-bit 复古游戏角色
     desc_en: 8-bit retro game character
-    prompt: "A pixel art portrait of {subject}, 8-bit retro video game style, pixelated, limited palette, retro gaming, high quality"
+    prompt: "Fully restyle {subject} as an 8-bit pixel-art game character (not a photo cutout): retro game stage, pixel costume blocks, limited-palette pixel face, pose may change a lot (e.g. side-scroll run frame, jump arc, attack swing, or victory pose), same pixel grid as the stage, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: complete 8-bit game stage with pixel sky, platforms, castle/trees tiles — no photoreal source background remaining; 8-bit pixel art — retro game stage, pixel sky/castle; chunky pixel costume, cape or armor blocks; fully pixelated limited-palette face; pose MAY change dramatically into game frames: side-scroll run, jump arc, attack swing, crouch, or victory pose — large change OK if it reads as 8-bit gameplay; proportions: readable 8-bit sprite proportions with coordinated head and torso pixel blocks (no photo head); rich pixel face FX: limited-palette eye clusters, cheek color pixels, simple mouth frames, hair as clean pixel silhouette with dithered shading — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.6 }
 
   # ---------------- 影视 / 3D Film & 3D ----------------
   - id: pixar
+    qwen_seed: 1573844643
     emoji: 🎬
     category: film3d
     name_zh: 皮克斯3D
     name_en: Pixar 3D
     desc_zh: 大眼睛3D动画电影角色
     desc_en: Big-eyed 3D animated movie character
-    prompt: "A Pixar 3D animated movie character of {subject}, big expressive eyes, soft studio lighting, highly detailed 3D render, cinematic, high quality"
+    prompt: "Fully restyle {subject} as a Pixar 3D movie character (not a photo cutout): soft cinematic set, stylized animated wardrobe, strong Pixar face with big expressive eyes and SSS cartoon skin, pose may change a lot (e.g. big expressive gesture, mid-laugh lean, storytelling point, or playful spin), figure lit and shaded with the set, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: fully built Pixar set (cozy room OR outdoor movie location) with soft cinematic bokeh props — not the source photo room; Pixar-style 3D — soft studio or cozy cinematic set; stylized animated outfit (sweater, coat, overalls); push Pixar face hard — larger expressive eyes, rounded cheeks, SSS cartoon skin and stylized hair; pose MAY change dramatically in animated-film acting: big expressive gesture, mid-laugh lean, storytelling point, hug-self, or playful spin — large acting poses OK when Pixar-charming; match key light, rim light and color grade so the character feels filmed in the same set; proportions: Pixar character proportions with slightly larger expressive head but balanced neck/shoulders/torso (coherent 3D body); rich Pixar face FX: big expressive eyes with layered catchlights, subsurface-scattering cheeks, soft lip detail, stylized brows, groomed cartoon hair with soft AO — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: clay
+    qwen_seed: 460771738
     emoji: 🎨
     category: film3d
     name_zh: 黏土动画
     name_en: Claymation
     desc_zh: 手工黏土定格动画质感
     desc_en: Handmade stop-motion clay look
-    prompt: "A claymation character of {subject}, handmade clay texture, stop-motion animation style, soft studio light, fingerprint texture, high quality"
+    prompt: "Fully restyle {subject} as a claymation character (not a photo cutout): handmade miniature set, clay clothes with fingerprints, fully clay-sculpted face, pose may change a lot (e.g. mid-walk cycle, reaching for a prop, sitting on a clay stool, or waving stiffly), same clay world lighting, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: handmade miniature clay diorama tabletop set with tiny props and soft stop-motion backdrop — no real photo room left; claymation stop-motion — handmade miniature set; clay clothes with fingerprint texture; fully resculpt face in soft clay with stop-motion material and subtle fingerprint skin; pose MAY change dramatically as stop-motion acting: mid-walk cycle, reaching for a tiny prop, sitting on a clay stool, waving with stiff charm — large pose change OK in clay-world physics; share soft studio light and miniature scale so figure and set are one clay world; proportions: stop-motion clay figure with handmade-balanced head and body scale, slightly chunky but coordinated; rich clay face FX: soft sculpted eyelids, fingerprint skin microtexture, gentle clay blush, small bead-like eye highlights, clay hair rolls — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.75 }
 
   - id: lego
+    qwen_seed: 1271330614
     emoji: 🧱
     category: film3d
     name_zh: 乐高小人
     name_en: LEGO Minifigure
     desc_zh: 塑料积木玩具人偶
     desc_en: Plastic brick toy minifigure
-    prompt: "A LEGO minifigure of {subject}, plastic toy figure, bright colors, toy photography, shallow depth of field, high quality"
+    prompt: "Fully restyle {subject} as a LEGO minifigure (not a photo cutout): brick-built scene, classic minifigure torso and accessories, yellow plastic toy face, pose may change a lot (e.g. brick battle stance, riding a brick vehicle, climbing a brick wall, or classic walking C-grip), toy-photography lighting shared with the scene, recognizable likeness cues, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: brick-built LEGO city/landscape baseplate scene with studs and brick buildings — not the original photo location; LEGO minifigure — brick-built scene, shallow DOF; classic torso prints, cape or armor; yellow plastic toy head with stud eyes/smile and brick hair; pose MAY change dramatically into toy action: brick battle stance, riding a brick vehicle, climbing a wall, swinging a stud weapon, or classic walking C-grip — large pose freedom within minifigure joints; proportions: classic LEGO minifigure proportions (cylindrical head, short torso/legs) fully coherent as one toy; rich LEGO face FX: printed yellow-face expression with stud eyes/smile variants, optional dual expression, brick hair silhouette — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   - id: toy
+    qwen_seed: 224140007
     emoji: 🧿
     category: film3d
     name_zh: 潮玩手办
     name_en: Vinyl Toy
     desc_zh: 设计师公仔，亮面收藏玩具
     desc_en: Designer collectible vinyl figure
-    prompt: "A designer vinyl toy figure of {subject}, collectible art toy, glossy finish, product shot, studio lighting, high quality"
+    prompt: "Fully restyle {subject} as a designer vinyl art toy (not a photo cutout): clean product backdrop, glossy collectible outfit, simplified vinyl toy face, pose may change a lot (e.g. dynamic collectible action stance, crossed-arm hero pose, or seated shelf display), studio light unifying figure and backdrop, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: clean designer product cyclorama with soft gradient and subtle geometric props — erase source surroundings completely; designer vinyl art toy — clean gradient product backdrop; glossy designer-paint outfit; simplified vinyl face with bold toy features and glossy finish; pose MAY change dramatically as a collectible: dynamic action stance, crossed-arm hero, seated shelf display, or stylized lean — large pose change OK for product-hero energy; soft studio wrap light so figure and backdrop feel like one product shot; proportions: designer vinyl figure with intentional stylized head-body ratio that still looks manufactured as one piece; rich vinyl face FX: glossy toy skin, simplified sculpted lids, bold eye graphics, soft cheek paint, lacquer highlights on nose/lips — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.75 }
 
   - id: 3drender
+    qwen_seed: 785012593
     emoji: 💎
     category: film3d
     name_zh: 3D渲染
     name_en: 3D Render
     desc_zh: 电影级 3D 写实渲染
     desc_en: Cinematic photoreal 3D render
-    prompt: "A 3D render of {subject}, cinematic lighting, octane render, subsurface scattering, highly detailed, photoreal, high quality"
+    prompt: "Fully restyle {subject} as a cinematic octane 3D beauty portrait (not a photo cutout): dramatic CG environment, fashion wardrobe, strongly beautified rendered face and hair, pose may change a lot (e.g. full editorial fashion stride, seated luxury pose, hand-in-hair beauty pose, or dramatic shoulder turn), unified cinematic lighting, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: dramatic CG environment with architecture/fog/volumetrics and shallow DOF — none of the source photo backdrop remains; cinematic photoreal 3D render — dramatic CG set, shallow DOF; fashion-forward materials (leather, silk, knit); push rendered beauty — octane skin, refined makeup, groomed hair and catchlights (still same person); pose MAY change dramatically for editorial CG: fashion stride, seated luxury pose, hand-in-hair beauty pose, or dramatic shoulder turn — large pose change encouraged when cinematic; match key/rim lights and fog so subject is embedded in the CG plate; proportions: fashion CG figure with natural adult head-body balance, elegant neck and shoulder line; rich beauty-render face FX: octane skin pores softened, makeup contour, iris catchlights, glossy lips, individual hair flyaways, subtle cheek bloom — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   # ---------------- 艺术 Art ----------------
   - id: oil
+    qwen_seed: 843909182
     emoji: 🖼️
     category: art
     name_zh: 油画
     name_en: Oil Painting
     desc_zh: 梵高式厚涂笔触
     desc_en: Van Gogh impasto brushstrokes
-    prompt: "An oil painting of {subject}, oil painting, impasto brushstrokes, masterpiece, rich colors, canvas texture, high quality"
+    prompt: "Fully restyle {subject} as an oil painting (not a photo cutout): impasto landscape or atelier backdrop, classical painted garments, thick-stroke oil face, pose may change a lot (e.g. classical seated portrait, standing contraposto with draped fabric, or contemplative chin-in-hand), brushwork continuous across figure and ground, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: thick-paint landscape or classical atelier interior built entirely from oil strokes — no camera-photo background; impasto oil painting — painted landscape or atelier masses; classical painted robes/linen with thick folds; fully repaint face in oil with bold impasto highlights and warm-cool strokes; pose MAY change dramatically into museum-portrait language: classical seated pose, standing contraposto with draped fabric, reclining painterly pose, or contemplative chin-in-hand — large change OK if it feels like oil-painting composition; proportions: classical painted figure with harmonious head-body scale for portrait composition; rich oil face FX: impasto cheek planes, warm-cool skin strokes, specular paint highlights on nose and lips, expressive eye whites with brush-built lids, painted hair masses — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   - id: watercolor
+    qwen_seed: 1076514086
     emoji: 🌊
     category: art
     name_zh: 水彩
     name_en: Watercolor
     desc_zh: 柔和晕染，纸张纹理
     desc_en: Soft washes & paper texture
-    prompt: "A watercolor painting of {subject}, watercolor style, soft washes, paper texture, pastel palette, beautiful artwork, high quality"
+    prompt: "Fully restyle {subject} as a watercolor portrait (not a photo cutout): wet scenic washes and paper tooth, softly bleeding painted clothes, delicate watercolor face, pose may change a lot (e.g. seated by water, walking under umbrella washes, or soft profile looking away), pigments merging into the paper scene, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: wet-on-wet scenic watercolor landscape/paper blooms filling the sheet — no leftover photo walls; watercolor on paper — wet scenic washes, paper tooth; clothes with soft bleeding pigment edges; delicate pastel face washes, wet edges and soft blush (strong painterly face, not photo); pose MAY change dramatically into wash composition: seated by water, walking under soft rain washes, soft profile looking away, or light dance-like turn — large pose change OK when poetic; let washes of figure melt into background blooms so nothing looks cut out; proportions: delicate watercolor figure with balanced head and torso washes, no oversized pasted head; rich watercolor face FX: wet-edge cheek blooms, soft pigment eyelids, diluted lip wash, hair with dry-brush strands and granulation — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   - id: sketch
+    qwen_seed: 410982460
     emoji: ✏️
     category: art
     name_zh: 素描
     name_en: Pencil Sketch
     desc_zh: 石墨铅笔精细素描
     desc_en: Detailed graphite pencil drawing
-    prompt: "A pencil sketch of {subject}, graphite pencil drawing, detailed shading, hatching, monochrome, artist sketch, high quality"
-    negative_prompt: "color, watermark, signature, text, lowres, blurry, deformed, extra fingers, bad hands, disfigured, ugly, duplicate"
+    prompt: "Fully restyle {subject} as a graphite pencil sketch (not a photo cutout): paper space or light hatching environment, hatched clothing, detailed monochrome sketched face, pose may change a lot (e.g. full life-drawing gesture, contraposto, seated nude-study clothing pose, or dynamic arm raise), hatching unifying figure and ground, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: graphite environment hatching or intentional paper negative space composing the whole page — not the source photo scene; graphite pencil sketch — paper white or light hatching environment; hatched clothing folds and collar; fully redraw monochrome graphite face with clear bone structure and hair strokes; pose MAY change dramatically like a life-drawing session: full gesture pose, contraposto, seated study, dynamic arm raise — large pose freedom for graphite composition; use continuous hatching/cross-hatching so figure and environment share one drawing; proportions: life-drawing balanced head-body ratios with coherent graphite construction lines; rich sketch face FX: hatching on cheek planes, careful eyelid contours, graphite shine on hair, soft eraser highlights on nose bridge and lips — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: "color, watermark, signature, text, lowres, blurry, deformed, extra fingers, bad hands, disfigured, ugly, duplicate, photo cutout, disproportionate head, pasted photo head, broken anatomy, background unchanged, leftover source backdrop, same room, photoreal source face unchanged, locked source face angle, style ignored"
     params: { scale: 0.7 }
 
   - id: ukiyoe
+    qwen_seed: 2101677337
     emoji: 🌊
     category: art
     name_zh: 浮世绘
     name_en: Ukiyo-e
     desc_zh: 葛饰北斋木版画
     desc_en: Hokusai woodblock print
-    prompt: "A ukiyo-e woodblock print of {subject}, Hokusai style, japanese traditional art, ink and color, woodcut texture, high quality"
+    prompt: "Fully restyle {subject} as a Hokusai ukiyo-e print (not a photo cutout): waves or Edo town flat colors, kimono with bold patterns, ukiyo-e lined eyes and flat color face, pose may change a lot (e.g. wind-blown kimono stride, looking at waves, holding a fan/umbrella, or classic bijin standing pose), flat color planes unifying figure and scene, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: Hokusai-style great waves / Mount Fuji / Edo town flat-color planes filling the print — erase all source photo scenery; Hokusai ukiyo-e — waves, Mount Fuji or Edo street flats; kimono/haori with bold patterns and wide sleeves; ukiyo-e line eyes, flat pigment face and period hair (strong print stylization); pose MAY change dramatically into woodblock drama: wind-blown kimono stride, gazing at huge waves, holding a fan or umbrella, classic bijin standing pose — large pose change OK in ukiyo-e staging; share outline weight and flat color planes so figure and landscape read as one print; proportions: ukiyo-e figure proportions with elongated elegant body and coordinated head scale for woodblock composition; rich ukiyo-e face FX: classic lined eyes, flat pigment cheeks, refined lip color, period hairline ornaments, crisp black outlines with color fills — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   # ---------------- 科幻 Sci-fi ----------------
   - id: cyberpunk
+    qwen_seed: 2110590393
     emoji: 🌆
     category: scifi
     name_zh: 赛博朋克
     name_en: Cyberpunk
     desc_zh: 霓虹夜景，赛博都市
     desc_en: Neon nights in the cyber city
-    prompt: "A cyberpunk style {subject}, neon lights, futuristic, rain reflections, highly detailed, teal and magenta palette, cinematic"
+    prompt: "Fully restyle {subject} as a cyberpunk character (not a photo cutout): rainy neon city with holograms, full techwear outfit, strong cyber glam face with neon rim light, pose may change a lot (e.g. walking through rain with collar up, leaning on neon railing, crouch on wet street, or looking back under holograms), rain reflections and neon colors tying figure into the city, recognizable likeness, cinematic, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: rainy neon megacity street canyon, hologram billboards, wet asphalt reflections, dense night depth — no original daytime room/street left; cyberpunk — rainy neon city, hologram ads, wet reflections; full techwear jacket, reflective fabrics, neon-trimmed accessories; push cyber face — glam makeup, teal-magenta neon rim light on cheeks/eyes, stylized damp hair (large leap from photo); pose MAY change dramatically in cyber-noir: walking through rain with collar up, leaning on neon railing, crouch on wet asphalt, looking back under holograms, or mid-stride with reflective jacket flare — large pose change encouraged; wet reflections and neon spill must light the face so the person is inside the city, not pasted on it; proportions: stylish cyber body with balanced head-to-torso techwear silhouette (no pasted photo head); rich cyber face FX: neon teal/magenta rim on cheekbones, wet-skin speculars, cyber eyeliner, holographic iris flecks optional, raindrop highlights, damp stylized hair strands — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: robot
+    qwen_seed: 484132588
     emoji: 🤖
     category: scifi
     name_zh: 机器人
     name_en: Robot
     desc_zh: 未来仿生人形态
     desc_en: Futuristic android form
-    prompt: "A robot version of {subject}, futuristic android, metallic panels, glowing details, sci-fi, highly detailed"
+    prompt: "Fully restyle {subject} as a futuristic android (not a photo cutout): lab or starship interior, metallic panel suit with glowing seams, cybernetic-beauty face with android finish, pose may change a lot (e.g. diagnostic arm raise, hologram interface stance, power-on awakening kneel-to-stand, or calm parade standby), figure lit by the same cabin lights, recognizable likeness, highly detailed, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: futuristic lab or starship cabin with panels, holograms and sci-fi depth — completely remove source photo surroundings; futuristic android — lab or starship cabin; metallic panel suit with glowing seams (keep a human face window); restyle face with subtle cybernetic accents, smooth android beauty finish and UI glow reflections; pose MAY change dramatically as android body language: diagnostic arm raise toward a hologram, power-on awakening from kneel to stand, parade standby, or scanning turn — large mechanical-grace poses OK; cabin lights and glow seams must illuminate the face so the android belongs in the ship; proportions: android body with coherent humanoid head-to-armor scale, face window aligned to neck plating; rich android face FX: smooth synthetic skin, subtle LED under-eye glow, UI reflection in eyes, fine seam lines near temples optional, polished lip/metal accent — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   - id: mecha
+    qwen_seed: 1597318592
     emoji: 🦾
     category: scifi
     name_zh: 重装机甲
     name_en: Tactical Mecha
     desc_zh: 未来科幻重装机甲战衣
     desc_en: Futuristic heavy mecha exosuit
-    prompt: "A futuristic sci-fi mecha pilot portrait of {subject} wearing sleek high-tech tactical mecha armor exosuit, glowing cyan energy core, intricate metallic armor plates, sci-fi hangar dramatic rim lighting, high quality"
+    prompt: "Fully restyle {subject} as a mecha pilot (not a photo cutout): hangar or warship deck, full tactical mecha exosuit with cyan energy core, pilot-glam face under open helmet, pose may change a lot (e.g. full powered-armor ready stance, launching step, locking armor plates, or kneeling with energy core lit), hangar rim light unifying figure and bay, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: giant mecha hangar or warship deck with scaffolding, warning lights and vast industrial depth — no source photo background remains; tactical mecha pilot — hangar or warship deck, dramatic rim light; full sleek mecha exosuit, shoulder armor, glowing cyan energy core; pilot-glam face under open/half helmet with strong sci-fi makeup and helmet reflections; pose MAY change dramatically into mecha combat staging: full powered-armor ready stance, launching forward step, locking armor plates mid-motion, kneeling with energy core lit, or hero landing — large action poses strongly encouraged; hangar spot/rim lights and energy glow must fall on face and plates so the pilot is inside the bay; proportions: pilot + exosuit silhouette with head/helmet scale matching the armor body (coherent mech figure); rich pilot face FX: dramatic rim light in open helmet, focused eyes with HUD reflections, heat flush, sweat micro-highlights, hair tucked by helmet seal — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.75 }
 
   # ---------------- 古风 Traditional ----------------
   - id: guofeng
+    qwen_seed: 1828768711
     emoji: 🏮
     category: guofeng
     name_zh: 国风写真
     name_en: Chinese Aesthetic
     desc_zh: 中式古典唯美人像
     desc_en: Elegant traditional portrait
-    prompt: "A chinese traditional style portrait of {subject}, elegant, guofeng, beautiful, classical chinese art, high quality"
+    prompt: "Fully restyle {subject} as an elegant Chinese guofeng portrait (not a photo cutout): misty corridor bamboo landscape bokeh, refined Zhongzhuang or draped silk, classical soft makeup and hair, pose may change a lot (e.g. elegant sleeve dance, sideways corridor glance, seated by lattice window, or quiet bow), soft window light blending figure into the scene, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: misty Chinese corridor with lattice windows, bamboo and blue-green landscape bokeh layers — erase original photo room/street entirely; Chinese guofeng — misty corridor, bamboo, blue-green landscape bokeh; refined Zhongzhuang or draped silk; push classical soft makeup, elegant brows, porcelain-smooth skin and period-inspired hair; pose MAY change dramatically in guofeng etiquette: elegant sleeve dance, sideways corridor glance, seated by lattice window, quiet bow, or walking through bamboo mist — large pose change OK when classical and graceful; soft window rim light and cool-green grade must wrap the face so the person lives in the corridor; proportions: elegant guofeng portrait proportions with balanced head, neck and draped shoulders; rich guofeng face FX: classical soft makeup, elongated elegant eyes, peach-blossom blush, delicate lip tint, porcelain skin finish, refined hair ornaments catching window light — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: hanfu
+    qwen_seed: 1271352850
     emoji: 🎐
     category: guofeng
     name_zh: 汉服
     name_en: Hanfu
     desc_zh: 身穿汉服，穿越千年
     desc_en: Hanfu robes, a thousand years back
-    prompt: "A chinese hanfu portrait of {subject}, traditional chinese clothing, elegant, flowing silk, guofeng, high quality"
+    prompt: "Fully restyle {subject} in full traditional Hanfu (not a photo cutout): garden eaves and blossoms, layered cross-collar robes with flowing silk, Hanfu makeup and hairstyle, pose may change a lot (e.g. flowing sleeve dance, spinning with skirts, standing under blossoms with raised sleeve, or garden stroll), breeze and blossom light tying figure into the garden, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: classical Chinese garden with upturned eaves, blossom trees, stone path and soft mist depth — no source photo surroundings left; traditional Hanfu — garden, upturned eaves, blossom branches; complete layered cross-collar Hanfu with flowing skirts, ribbons and embroidery; strong Hanfu makeup, shaped brows and period hairstyle (large styling leap); pose MAY change dramatically in Hanfu performance: flowing sleeve dance, spinning with layered skirts, raised sleeve under blossoms, garden stroll, or kneeling-to-rise poetic pose — large pose change encouraged when elegant; blossom light and cool garden grade should kiss hair and fabric so figure belongs in the garden; proportions: Hanfu figure with harmonious head-to-layered-robe scale (head not floating above huge skirts); rich Hanfu face FX: period makeup, shaped willow brows, bright eyes with soft highlight, petal blush, tinted lips, elaborate hairstyle with pins reflecting blossom light — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: inkwash
+    qwen_seed: 1964998110
     emoji: 🖌️
     category: guofeng
     name_zh: 水墨
     name_en: Ink Wash
     desc_zh: 泼墨山水意境
     desc_en: Minimalist shuimo ink wash
-    prompt: "An ink wash painting of {subject}, shuimo, chinese ink art, minimalist, elegant, negative space, high quality"
+    prompt: "Fully restyle {subject} as a Chinese ink-wash painting (not a photo cutout): misty mountains and negative space, wide-sleeve ink robes, expressive shuimo face, pose may change a lot (e.g. scholar walking into mist, standing on a cliff overlooking peaks, hands-in-sleeves profile, or seated by pine), ink tones flowing between figure and landscape, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: shuimo misty mountains, pine and large ink negative space across the scroll — completely replace source photo backdrop; shuimo ink wash — misty mountains, large negative space; wide-sleeve robes with ink cunfa folds; expressive minimal ink face with poetic wash (strong non-photo look); pose MAY change dramatically into ink-landscape staging: scholar walking into mist, standing on a cliff overlooking peaks, hands-in-sleeves profile, seated by pine — large pose change OK when sparse and poetic; let ink tones bleed between robes and mountains so the figure is painted into the landscape; proportions: ink-figure silhouette with sparse but balanced head-body scale in the landscape; rich shuimo face FX: expressive ink eye dots, dry-brush brow, pale wash skin, hair as flowing ink strokes with flying-white — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.7 }
 
   # ---------------- 趣味 Fun ----------------
   - id: cat
+    qwen_seed: 1178739896
     emoji: 🐱
     category: fun
     name_zh: 猫咪
     name_en: Cat
     desc_zh: 上辈子的我可能是个猫
     desc_en: My past life might've been a cat
-    prompt: "An adorable anthropomorphic cat version of {subject}, cat ears and tail, fluffy fur, cute, kawaii, soft lighting, high quality"
+    prompt: "Fully restyle {subject} as a cute cat-inspired human (not a photo cutout): cozy sunny window scene, cat-ear hoodie or fluffy accessories, kawaii cat-makeup face with ears, pose may change a lot (e.g. windowsill crouch, playful pounce lean, curling sit, or curious peek), warm window light blending figure into the room, keep human recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: sunny cozy cat-room with big window light, curtains, plants and soft interior depth — not the original photo background; cat-inspired kawaii human — cozy sunny window interior; cat-ear hoodie / fluffy cape accessories; cute cat-inspired makeup, soft whisker suggestion and cat ears (keep human face, do not replace whole head with a cat); pose MAY change dramatically into catlike body language: windowsill crouch, playful pounce lean, curling sit, curious peek around a corner — large pose change OK while remaining a cute human with cat vibes; warm window light and soft shadows must wrap the face so the character sits naturally in the room; proportions: cute human proportions with cat ears accessory; head-body remain coordinated (not a giant ear cutout); rich cat-kawaii face FX: soft animal-eye highlight style, pink nose tip suggestion, whisker-light makeup, freckle blush, fluffy hair around ears catching window light — human face kept, light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.6 }
 
   - id: doll
+    qwen_seed: 1594717166
     emoji: 🧵
     category: fun
     name_zh: 布偶娃娃
     name_en: Plush Doll
     desc_zh: 手工缝制毛绒玩偶
     desc_en: Handmade stitched plush doll
-    prompt: "A handmade plush doll version of {subject}, soft fabric, stitched details, button eyes, adorable, high quality"
+    prompt: "Fully restyle {subject} as a handmade plush doll (not a photo cutout): sewing-room fabric set, stitched cloth outfit, soft plush stitched face, pose may change a lot (e.g. seated shelf display, flopped soft limbs, held-up pose, or tiny tea-party sit), shared soft craft lighting, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: sewing-room craft table diorama with fabrics, threads, buttons and soft shelf backdrop — erase source photo scenery; handmade plush doll — sewing-room fabric table; stitched cloth outfit with buttons and embroidery; soft fabric face with stitched features (strong toy stylization); pose MAY change dramatically as a plush doll: seated shelf display, flopped soft limbs, held-up by invisible hand, tiny tea-party sit — large toy-pose change OK; soft craft light and fabric textures should match set and doll so nothing looks composited; proportions: plush-doll proportions with intentionally large soft head but stitched body scale that matches as one toy; rich plush face FX: embroidered lashes, button or soft felt eyes with stitch shine, rosy fabric cheeks, yarn hair tufts, seam smile — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.65 }
 
   - id: goldstatue
+    qwen_seed: 2115351410
     emoji: 🏛️
     category: fun
     name_zh: 黄金雕像
     name_en: Golden Statue
     desc_zh: 传世金像，博物馆灯光
     desc_en: Museum-lit golden statue
-    prompt: "A golden statue of {subject}, bronze gold sculpture, museum lighting, classical art, polished metal, high quality"
+    prompt: "Fully restyle {subject} as a polished golden statue (not a photo cutout): museum pedestal spotlight, cast-gold drapery or armor, metallic sculpted face, pose may change a lot (e.g. classical contraposto, raised-arm monument gesture, seated throne statue, or solemn frontal stance), museum spotlights tying figure to the pedestal, recognizable likeness, high quality, harmonious head-body proportions; richer style-specific face details and effects, high quality, background MUST fully replace source with a detailed new scene, high quality, face PRIORITY is style not likeness, face angle may change a lot, fully restyle the face for the scene, high quality"
+    qwen_detail: "background MUST fully replace source: museum hall with dark pedestal, spotlight beams and classical architecture depth — no original photo location left; golden museum statue — pedestal and museum spotlight; cast-gold classical drapery or armor; polished metallic sculpted face keeping silhouette likeness of <image1>; pose MAY change dramatically into monumental sculpture: classical contraposto, raised-arm hero gesture, seated throne statue, solemn frontal monument — large pose change encouraged for statue drama; museum spot and bounce light must sculpt gold highlights/shadows so the figure is a statue on the pedestal, not a cutout; proportions: classical statue proportions with balanced head-to-torso heroic scale; rich golden-statue face FX: polished metal planes, specular museum highlights on brow/nose/lips, soft cast shadows in eye sockets, engraved hair locks in gold — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
     params: { scale: 0.8 }
 
   - id: silver_guofeng
+    qwen_seed: 1626011082
     pinned: true
     fixed_prompt: true
     category: guofeng
@@ -259,4 +328,84 @@ styles:
     name_en: Silver Hanfu
     desc_zh: 浅银衣袂，古典国风
     desc_en: Change into softly lustrous silver attire while keeping the face, hair and skin tone.
-    prompt: "以输入照片中的同一人物拍摄一张写实国风肖像。沿用原片的五官、脸型、发型、肤色、表情、构图和手势。将上衣替换为月白内衬、浅银外袍的交领右衽汉服：两层领缘从颈侧自然交叠至胸前，窄银灰滚边清晰可辨。外袍用柔软的细纹丝绫，领缘有若隐若现的同色织纹；肩袖随原姿势垂落，肘弯处形成有重量的衣褶。让细窄的柔光只落在褶脊，褶间保留银灰层次，避免整片镜面反光、现代V领礼服和亮片。背景虚化为淡青灰色廊窗，窗侧柔光轻轻勾出发丝和肩部轮廓，保留面部自然暖色与皮肤纹理。衣袖与原有手腕准确衔接，人物清晰，背景安静。"
+    prompt: "以输入照片中的同一人物创作一张写实国风肖像。禁止简单抠图贴背景。沿用可辨识的五官、脸型与气质，但要做国风淡妆与光影美化，脸部妆造与银袍光泽要融入同一色温与光位。将上衣完全替换为月白内衬、浅银外袍的交领右衽汉服：两层领缘从颈侧自然交叠至胸前，窄银灰滚边清晰可辨。外袍用柔软的细纹丝绫；肩袖垂落，肘弯形成有重量的衣褶。姿势可以大幅度改变，只要符合国风：轻侧身抬袖、回眸、廊间缓步、或静坐窗前垂眸，不必照搬原照片姿势。背景必须整段替换为淡青灰色廊窗虚化，不得保留原照片房间或街头；窗侧柔光轻轻勾发出发丝、肩部与银袍褶脊，人物与廊窗同一光影，避免突兀贴图感。头身比例协调自然；脸部国风妆造与光影细节更丰富，并与银袍同一光色。脸部风格优先于原片相似度，脸部视角可大幅调整，按国风画面需要重绘五官与妆造。"
+    qwen_detail: "background MUST fully replace source: only a soft blue-gray Chinese corridor with lattice window bokeh and cool ambient depth — forbid keeping any original room/street/furniture; silver Hanfu guofeng — soft blue-gray corridor window bokeh only; moon-white inner layer and softly lustrous silver cross-collar Hanfu with narrow silver-gray piping; classical guofeng soft makeup that shares the same cool window light as the silver silk (face finish must blend, not look pasted); pose MAY change dramatically within guofeng grace: light three-quarter turn with sleeve lift, looking-back glance, slow walk in the corridor, or quiet sit by the window with lowered gaze — large pose freedom OK; not locked to source pose; window rim light on hair, shoulders and pleat ridges so the person is embedded in the corridor; proportions: balanced realistic portrait scale with silver Hanfu layers; head, neck and robe shoulders coordinated (no cutout head); rich silver-guofeng face FX: classical soft makeup under cool window light, gentle blush, clear eyes with soft catchlight, refined lips, hair strands rim-lit by corridor light matching silver silk sheen — light identity hint from <image1> only; style face comes first; face PRIORITY is style not likeness: fully redraw the face in this style with rich FX; face viewing angle MAY change a lot (three-quarter / profile / looking up or down / dramatic tilt) to fit the composition — do not lock to the source photo face angle; only a light identity hint is enough"
+    negative_prompt: *image_negative
+
+  - id: portrait_zanhua
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.454, 0.405, 0.58, 0.52]
+    qwen_detail_box: [0, 0, 1, 0.38]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 泉州簪花
+    name_en: Quanzhou Blossoms
+    desc_zh: 红扇花冠，海豚跃过土楼天井
+    desc_en: Red silk, a folding fan and a dolphin above a circular courtyard.
+    prompt: "红扇花冠，海豚跃过土楼天井"
+
+  - id: portrait_dunhuang
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.36, 0.18, 0.578, 0.357]
+    qwen_detail_box: [0.591, 0.04, 1, 0.958]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 敦煌飞天
+    name_en: Dunhuang Muse
+    desc_zh: 手抱琵琶，披帛掠过金色沙丘
+    desc_en: Silk ribbons and a pipa in the evening desert.
+    prompt: "手抱琵琶，披帛掠过金色沙丘"
+
+  - id: portrait_miao
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.298, 0.253, 0.602, 0.5]
+    qwen_detail_box: [0, 0.507, 1, 0.965]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 苗疆银饰
+    name_en: Miao Silver
+    desc_zh: 蝶冠银铃，晨雾中的苗寨
+    desc_en: A silver butterfly crown above misty mountain villages.
+    prompt: "蝶冠银铃，晨雾中的苗寨"
+
+  - id: portrait_ice
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.394, 0.31, 0.657, 0.533]
+    qwen_detail_box: [0, 0.55, 1, 1]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 冰雪仙境
+    name_en: Winter Garden
+    desc_zh: 白梅玉簪，雪后回眸
+    desc_en: An embroidered cloak and a garden of ice.
+    prompt: "白梅玉簪，雪后回眸"
+
+  - id: portrait_swordsman
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.269, 0.24, 0.581, 0.5]
+    qwen_detail_box: [0.63, 0.14, 1.0, 0.75]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 东方剑客
+    name_en: Bamboo Swordsman
+    desc_zh: 竹林古桥，风起剑随
+    desc_en: A wandering swordsman on a misty bamboo bridge.
+    prompt: "竹林古桥，风起剑随"
+
+  - id: portrait_mecha
+    category: portrait
+    qwen_reference: true
+    qwen_face_box: [0.221, 0.244, 0.535, 0.519]
+    qwen_detail_box: [0.565, 0.14, 1, 0.865]
+    qwen_seed: 42
+    fixed_prompt: true
+    name_zh: 未来机甲
+    name_en: Neon Pilot
+    desc_zh: 雨夜霓虹，重装机甲
+    desc_en: A neon-lit exosuit in a futuristic city.
+    prompt: "雨夜霓虹，重装机甲"

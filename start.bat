@@ -40,7 +40,6 @@ echo.
 echo ========================================
 echo   AIGC Experience 已启动
 echo   竖屏体验： http://localhost:8000/portrait
-echo   横屏页：   http://localhost:8000
 echo   取件请另开 aigc-pickup： http://localhost:8001/portrait
 echo   按 Ctrl+C 可停止服务
 echo ========================================

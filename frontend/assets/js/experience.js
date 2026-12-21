@@ -20,14 +20,46 @@
       'nav.reselectPhoto': '← 返回照片与模式选择',
       'capture.kicker': 'STEP 01 // PORTRAIT INPUT',
       'capture.title': '准备你的照片',
-      'capture.sub': '上传人像或调用系统摄像头拍照，确认后进入风格图或动态视频创作。',
-      'capture.toImage': '图生图 · 选择风格',
-      'capture.toVideo': '图生视频 · 选择模板',
+      'capture.sub': '上传一张正脸照，或使用摄像头拍摄。',
+      'capture.choose': '选择创作方式',
+      'capture.toPortrait': '精品写真',
+      'capture.portraits': '本机生成 · 选择造型',
+      'portraits.title': '选择写真造型',
+      'portraits.sub': '选择喜欢的造型和场景，服饰和姿势会根据你的照片调整。',
+      'capture.toImage': '风格照片',
+      'capture.toVideo': '动态视频',
+      'capture.styles': '选择风格',
+      'capture.templates': '选择模板',
+      'capture.preview': '人像预览',
+      'upload.album': '本地相册',
+      'upload.desktop': '桌面',
+      'upload.downloads': '下载',
+      'upload.pictures': '图片',
+      'upload.up': '← 上一级',
+      'upload.photos': '照片',
+      'upload.folders': '文件夹',
+      'upload.empty': '这里没有符合格式和大小要求的照片，可以换个位置看看。',
+      'upload.loading': '正在读取照片…',
+      'upload.failed': '无法预览',
+      'upload.refresh': '刷新',
       'upload.title': '拖拽或点击上传人像照片',
       'upload.hint': 'JPG / PNG / WebP · 建议清晰正脸半身照',
+      'upload.unavailable': '无法读取此文件夹，请换个位置或刷新重试。',
+      'upload.outdated': '当前服务版本不支持选图，请用「一键启动.bat」打开新版体验页。',
+      'upload.localOnly': '请在运行体验端的电脑上，通过 localhost 打开此页面选图。',
+      'upload.offline': '暂时无法连接选图服务，请确认体验端已启动，再点「刷新」。',
+      'upload.picker': '选择照片',
+      'upload.select': '请选择一张照片',
+      'upload.cancel': '取消',
+      'upload.open': '打开',
+      'upload.pasteHelp': '请先复制照片，再在此页按 Ctrl + V 粘贴。',
+      'upload.missing': '照片无法读取，请刷新相册或选择其他照片。',
+      'upload.invalid': '请选择 JPG、PNG、WebP 或 GIF 图片。',
+      'upload.large': '照片超过 15 MB，请选择较小的图片。',
       'upload.or': '或者',
       'upload.camera': '打开摄像头现场拍摄',
       'upload.retake': '重拍',
+      'upload.remove': '移除',
       'face.uploadHint': '上传后将自动校验正脸姿态',
       'face.checking': '正在检测正脸…',
       'face.ok': '已识别正脸',
@@ -69,30 +101,24 @@
       'load.sub': '请稍候，约 10–30 秒',
       'load.videoTitle': '正在生成视频…',
       'load.videoSub': '视频渲染较慢，约需 30–90 秒，请勿关闭页面',
-      'result.kicker': 'COMPLETE // ARCHIVE READY',
+      'load.quick': '正在获取取件码',
+      'result.pendingImage': '照片生成中',
+      'result.pendingVideo': '视频生成中',
+      'result.pending': '记下取件码，离开后也会继续生成。',
       'result.title': '生成完成',
-      'result.sub': '记下取件码，即可查询和下载作品。',
-      'result.codeHint': '你的照片取件码',
-      'result.videoCodeHint': '你的视频取件码',
-      'result.codeLabel': 'PHOTO CODE',
-      'result.videoCodeLabel': 'VIDEO CODE',
-      'result.copy': '复制取件码',
+      'result.sub': '现在可以下载作品，也可以稍后凭码取件。',
+      'result.failedTitle': '生成失败',
+      'result.failed': '请保留取件码，联系现场工作人员。',
+      'result.elapsed': '已等待',
+      'result.codeLabel': '取件码',
+      'result.copy': '复制',
       'result.download': '下载照片',
       'result.downloadVideo': '下载视频',
       'result.copied': '已复制 ✓',
       'result.copyManually': '请手动复制',
       'result.again': '再试一款',
       'result.home': '回到首页',
-      'result.metaStyle': '风格',
-      'result.metaTemplate': '模板',
-      'result.metaSeq': '序号',
       'mode.demo': '演示模式',
-      'mode.connected': '已接入大模型',
-      'mode.ark.image': '已接入大模型',
-      'mode.ark.video': '已接入大模型',
-      'mode.ark.both': '已接入大模型',
-      'mode.dreamina': '已接入大模型',
-      'mode.unknown': '已接入大模型',
     },
     en: {
       tagline: 'One portrait, infinite aesthetics & motion',
@@ -103,15 +129,47 @@
       'nav.back': '← Back Home',
       'nav.reselectPhoto': '← Back to Portrait & Mode',
       'capture.kicker': 'STEP 01 // PORTRAIT INPUT',
-      'capture.title': 'Prepare Your Portrait',
-      'capture.sub': 'Upload a portrait or capture live, then choose Still Style or Motion Template.',
-      'capture.toImage': 'Image · Select Style',
-      'capture.toVideo': 'Video · Select Template',
+      'capture.title': 'Your Portrait',
+      'capture.sub': 'Upload a front-facing photo or use the camera.',
+      'capture.choose': 'Choose what to create',
+      'capture.toPortrait': 'Portraits',
+      'capture.portraits': 'Local · Pick a look',
+      'portraits.title': 'Choose a portrait',
+      'portraits.sub': 'Choose a look and setting. The outfit and pose will adapt to your photo.',
+      'capture.toImage': 'Stylized photo',
+      'capture.toVideo': 'Motion video',
+      'capture.styles': 'Choose a style',
+      'capture.templates': 'Choose a template',
+      'capture.preview': 'Portrait preview',
+      'upload.album': 'Album',
+      'upload.desktop': 'Desktop',
+      'upload.downloads': 'Downloads',
+      'upload.pictures': 'Pictures',
+      'upload.up': '← Up',
+      'upload.photos': 'Photos',
+      'upload.folders': 'Folders',
+      'upload.empty': 'No supported photos here. Try another folder.',
+      'upload.loading': 'Reading photos…',
+      'upload.failed': 'No preview',
+      'upload.refresh': 'Refresh',
       'upload.title': 'Drag & drop or click to upload',
       'upload.hint': 'JPG / PNG / WebP · Clear front-facing portrait',
+      'upload.unavailable': 'Cannot open this folder. Refresh or choose another location.',
+      'upload.outdated': 'This server does not support photo browsing. Open the latest version with 一键启动.bat.',
+      'upload.localOnly': 'Open this page on the studio computer using localhost to browse photos.',
+      'upload.offline': 'Photo service unavailable. Check that the studio is running, then refresh.',
+      'upload.picker': 'Choose a photo',
+      'upload.select': 'Select a photo to open',
+      'upload.cancel': 'Cancel',
+      'upload.open': 'Open',
+      'upload.pasteHelp': 'Copy a photo, then press Ctrl + V here.',
+      'upload.missing': 'Cannot read this photo. Refresh or try another.',
+      'upload.invalid': 'Choose a JPG, PNG, WebP or GIF image.',
+      'upload.large': 'Choose a photo smaller than 15 MB.',
       'upload.or': 'or',
       'upload.camera': 'Open Live Camera',
       'upload.retake': 'Retake',
+      'upload.remove': 'Remove',
       'face.uploadHint': 'Front-face pose is verified automatically',
       'face.checking': 'Checking front face…',
       'face.ok': 'Front face verified',
@@ -153,30 +211,24 @@
       'load.sub': 'Please wait 10–30 seconds',
       'load.videoTitle': 'Generating video…',
       'load.videoSub': 'Cinema video synthesis takes ~30–90 seconds',
-      'result.kicker': 'COMPLETE // ARCHIVE READY',
-      'result.title': 'Synthesis Complete',
-      'result.sub': 'Keep your pickup code to find and download your work.',
-      'result.codeHint': 'Your archive code',
-      'result.videoCodeHint': 'Your video archive code',
-      'result.codeLabel': 'PHOTO CODE',
-      'result.videoCodeLabel': 'VIDEO CODE',
-      'result.copy': 'Copy Code',
+      'load.quick': 'Getting your pickup code',
+      'result.pendingImage': 'Creating photo',
+      'result.pendingVideo': 'Creating video',
+      'result.pending': 'Save your pickup code. You can leave while we finish your work.',
+      'result.title': 'Your work is ready',
+      'result.sub': 'Download it now or use your code to pick it up later.',
+      'result.failedTitle': 'Generation failed',
+      'result.failed': 'Keep your pickup code and ask a staff member for help.',
+      'result.elapsed': 'Elapsed',
+      'result.codeLabel': 'Pickup code',
+      'result.copy': 'Copy',
       'result.download': 'Download Photo',
       'result.downloadVideo': 'Download Video',
       'result.copied': 'Copied ✓',
       'result.copyManually': 'Copy manually',
       'result.again': 'Try Another',
       'result.home': 'Back Home',
-      'result.metaStyle': 'STYLE',
-      'result.metaTemplate': 'TEMPLATE',
-      'result.metaSeq': 'NO.',
-      'mode.demo': 'Demo Engine',
-      'mode.connected': 'LLM Connected',
-      'mode.ark.image': 'LLM Connected',
-      'mode.ark.video': 'LLM Connected',
-      'mode.ark.both': 'LLM Connected',
-      'mode.dreamina': 'LLM Connected',
-      'mode.unknown': 'LLM Connected',
+      'mode.demo': 'Demo mode',
     },
   };
 
@@ -184,6 +236,7 @@
   const t = (k) => (I18N[LANG] && I18N[LANG][k]) || I18N.zh[k] || k;
 
   let STYLES = [];
+  let localImagePrompts = {};
   let CATEGORIES = [];
   let VIDEO_TEMPLATES = [];
   let VIDEO_CATEGORIES = [];
@@ -194,9 +247,8 @@
   let activeCategory = 'all';
   let selectedStyle = null;
   let serverHealth = {
-    mode: 'demo',
-    image_mode: 'demo',
-    video_mode: 'demo',
+    image_mode: '',
+    video_mode: '',
     model: '',
     video_model: '',
     pickup_url: 'http://localhost:8001',
@@ -221,6 +273,7 @@
   let transitioning = false;
   const reducedTransitMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let cardObserver;
+  let previewObserver;
 
   let cameraStream = null;
   let cameraFacing = 'user';
@@ -296,6 +349,8 @@
   function modelNameFor(kind) {
     const id = kind === 'video' ? serverHealth.video_model : serverHealth.model;
     const names = {
+      'Qwen-Image-2.1-Turbo': 'Qwen 2.1 Turbo',
+      'Wan2.2-TI2V-5B': LANG === 'zh' ? '通义万相 2.2 5B' : 'Wan 2.2 5B',
       jm_image_model_lib_26_f: LANG === 'zh' ? '图片模型 2.6 Flash' : 'Image 2.6 Flash',
       high_aes_general_v50_flash: 'Seedream 5.0 Flash',
       'seedance_2.5_flash': 'Seedance 2.5 Flash',
@@ -304,35 +359,42 @@
     return names[id] || '';
   }
 
-  function modeLabelForProvider(prov) {
-    if (prov !== 'ark' && prov !== 'dreamina') return t('mode.demo');
-    return t('mode.connected');
-  }
-
   function updateModeBadge() {
-    const label = $('modeBadgeText');
-    if (currentStage === 'result' || currentStage === 'style') {
-      const result = currentStage === 'result' && lastResultData;
-      const kind = result?.media_type || mediaMode;
-      const provider = result?.mode || (kind === 'video' ? serverHealth.video_mode : serverHealth.image_mode);
-      label.textContent = modeLabelForProvider(provider);
-      return;
+    $('toPortraitBtn').hidden = !STYLES.some(s => s.category === 'portrait');
+    if (serverHealth.video_mode === 'wan_local') {
+      qs('#toVideoBtn .mode-copy span').textContent = LANG === 'zh' ? '本机生成 · 选择模板' : 'Local · Pick a template';
     }
-    const live = [serverHealth.image_mode, serverHealth.video_mode].some(
-      (mode) => mode === 'ark' || mode === 'dreamina',
-    );
-    label.textContent = live ? t('mode.connected') : t('mode.demo');
+    if (serverHealth.image_mode === 'qwen_local') {
+      qs('#toStyleBtn .mode-copy span').textContent = LANG === 'zh' ? '本机生成 · 选择风格' : 'Local · Pick a style';
+      if (['dreamina', 'ark'].includes(serverHealth.video_mode)) {
+        qs('#toVideoBtn .mode-copy span').textContent = LANG === 'zh' ? '在线生成 · 选择模板' : 'Online · Pick a template';
+      }
+    }
+    const result = currentStage === 'result' && lastResultData;
+    const kind = result?.media_type || mediaMode;
+    const provider = result?.mode || (kind === 'video' ? serverHealth.video_mode : serverHealth.image_mode);
+    const demo = currentStage === 'result' || currentStage === 'style'
+      ? provider === 'demo'
+      : serverHealth.video_mode === 'demo' && serverHealth.image_mode === 'demo';
+    $('modeBadge').hidden = !demo;
   }
 
   function updateDeckHeader() {
     const isVideo = mediaMode === 'video';
-    $('deckKicker').textContent = isVideo ? 'STEP 02 // MOTION TEMPLATES' : 'STEP 02 // STYLE ARCHIVE';
+    const isPortrait = !isVideo && activeCategory === 'portrait';
+    const section = isVideo ? 'videos' : isPortrait ? 'portraits' : 'styles';
+    $('deckKicker').textContent = isVideo ? 'STEP 02 // MOTION TEMPLATES'
+      : isPortrait ? 'STEP 02 // PORTRAIT STUDIO' : 'STEP 02 // STYLE ARCHIVE';
     const title = $('deckTitle');
     const sub = $('deckSub');
-    if (sub) sub.textContent = t(isVideo ? 'videos.sub' : 'styles.sub');
+    if (sub) sub.textContent = t(section + '.sub');
+    if (sub && isVideo && serverHealth.video_mode === 'wan_local') {
+      sub.textContent = LANG === 'zh' ? '通义万相本机生成 5 秒视频，预览动作仅供参考。'
+        : 'Wan generates a 5-second clip locally. Preview motions may vary.';
+    }
     if (title) {
       title.dataset.split = '0';
-      title.textContent = t(isVideo ? 'videos.title' : 'styles.title');
+      title.textContent = t(section + '.title');
       if (currentStage === 'style') splitText(title);
     }
   }
@@ -356,6 +418,7 @@
     });
     $('langZh').classList.toggle('on', LANG === 'zh');
     $('langEn').classList.toggle('on', LANG === 'en');
+    $('preview').alt = t('capture.preview');
     document.title = `AIGC Experience · ${t('tagline')}`;
     updateDeckHeader();
     updateModeBadge();
@@ -623,7 +686,7 @@
       document.body.classList.add('is-transitioning');
       gsap.to(rail, {
         y,
-        duration: 1.1,
+        duration: currentStage === 'capture' ? 0.5 : 1.1,
         ease: 'power4.inOut',
         onComplete: () => {
           transitioning = false;
@@ -639,9 +702,11 @@
   }
 
   function activateStage(stage) {
+    if (currentStage === 'style' && stage !== 'style') stopTemplatePreviews();
     const moveFocus = $(`stage-${currentStage}`).contains(document.activeElement);
     const toIdx = STAGE_ORDER.indexOf(stage);
     currentStage = stage;
+    if (stage !== 'capture' && $('photoPicker').open) $('photoPicker').close();
     qsa('.stage').forEach((el) => {
       const active = el.dataset.stage === stage;
       el.inert = !active;
@@ -677,15 +742,21 @@
       if (stage === 'style') playCardEntrance();
       return;
     }
-    if (currentStage === 'result') pauseResultVideo();
+    if (currentStage === 'result') {
+      stopTicketPoll();
+      pauseResultVideo();
+      $('resultVideo').removeAttribute('src');
+      $('resultImage').removeAttribute('src');
+      lastResultData = null;
+    }
     activateStage(stage);
     syncRail(animate);
   }
 
   function enterModeAndStyle(nextMode) {
-    if (!imageFile || currentStage !== 'capture' || $('stage-loading').classList.contains('active')) return;
+    if (!imageFile || transitioning || currentStage !== 'capture' || $('stage-loading').classList.contains('active')) return;
     mediaMode = nextMode === 'video' ? 'video' : 'image';
-    activeCategory = 'all';
+    activeCategory = nextMode === 'portrait' ? 'portrait' : 'all';
     selectedStyle = null;
     updateDeckHeader();
     renderCategoryChips();
@@ -759,17 +830,261 @@
   }
 
   /* ---------- Upload / camera ---------- */
-  function setCaptureButtonsEnabled(enabled) {
-    if ($('toStyleBtn')) $('toStyleBtn').disabled = !enabled;
-    if ($('toVideoBtn')) $('toVideoBtn').disabled = !enabled;
+  function updatePortraitEditor() {
+    const ready = Boolean(imageFile);
+    $('uploadActions').classList.toggle('hidden', ready);
+    $('editor').classList.toggle('hidden', !ready);
+    $('previewFaceBadge').hidden = !ready || !window.FaceGuard;
+    $('toPortraitBtn').disabled = !ready;
+    $('toStyleBtn').disabled = !ready;
+    $('toVideoBtn').disabled = !ready;
+  }
+
+  const albumPageSize = 6;
+  let albumLocation = { source: 'desktop', folders: [] };
+  let albumItems = { photos: [], folders: [] };
+  let albumView = 'photos';
+  let albumRequest;
+  let albumImages;
+  let albumPage = 0;
+  let pickingPhoto = false;
+  let selectedPhoto = null;
+
+  function uploadHint(key, error = false) {
+    const hint = $('photoPicker').open ? $('pickerStatus') : $('uploadFaceHint');
+    hint.dataset.i18n = key;
+    hint.textContent = t(key);
+    hint.classList.toggle('error', error);
+  }
+
+  async function albumPost(action, body, signal) {
+    const response = await fetch('/api/album/' + action, {
+      method: 'POST', signal, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      const error = new Error('Album request failed');
+      error.status = response.status;
+      throw error;
+    }
+    return response;
+  }
+
+  function albumErrorKey(error, fallback) {
+    if (error.status === 405) return 'upload.outdated';
+    if (error.status === 403) return 'upload.localOnly';
+    if (error.status >= 500 || error instanceof TypeError) return 'upload.offline';
+    return fallback;
+  }
+
+  function resetAlbum() {
+    albumRequest?.abort();
+    albumImages?.abort();
+    albumLocation = { source: 'desktop', folders: [] };
+    albumItems = { photos: [], folders: [] };
+    albumView = 'photos';
+    albumPage = 0;
+    selectedPhoto = null;
+    uploadHint('face.uploadHint');
+    $('pickerStatus').textContent = '';
+    $('albumGrid').replaceChildren();
+    $('albumPath').textContent = '';
+  }
+
+  async function fillThumbnail(button, photo, signal) {
+    try {
+      const response = await albumPost('photo', { ...photo, thumbnail: true }, signal);
+      const blob = await response.blob();
+      if (signal.aborted) return;
+      const img = new Image();
+      img.alt = photo.name;
+      img.draggable = false;
+      const url = URL.createObjectURL(blob);
+      img.onload = img.onerror = () => URL.revokeObjectURL(url);
+      img.src = url;
+      button.append(img);
+    } catch {
+      if (signal.aborted) return;
+      button.classList.add('album-failed');
+      const label = document.createElement('span');
+      label.dataset.i18n = 'upload.failed';
+      label.textContent = t('upload.failed');
+      button.append(label);
+    }
+  }
+
+  function renderAlbum() {
+    albumImages?.abort();
+    albumImages = new AbortController();
+    const grid = $('albumGrid');
+    selectedPhoto = null;
+    $('pickerOpen').disabled = true;
+    uploadHint('upload.select');
+    const albumNames = albumItems[albumView];
+    const pages = Math.ceil(albumNames.length / albumPageSize);
+    const other = albumView === 'photos' ? 'folders' : 'photos';
+    const toggle = $('albumToggle');
+    toggle.disabled = !albumItems[other].length;
+    const category = toggle.disabled ? albumView : other;
+    $('albumCategory').dataset.i18n = 'upload.' + category;
+    $('albumCategory').textContent = t('upload.' + category);
+    $('albumCount').textContent = albumItems[category].length || '';
+    $('albumEmpty').classList.toggle('hidden', !!pages);
+    grid.classList.toggle('hidden', !pages);
+    $('albumPages').classList.toggle('hidden', pages < 2);
+    $('albumPrev').disabled = albumPage === 0;
+    $('albumNext').disabled = albumPage + 1 >= pages;
+    $('albumPage').textContent = `${albumPage + 1} / ${pages}`;
+    grid.replaceChildren();
+    const start = albumPage * albumPageSize;
+    for (const name of albumNames.slice(start, start + albumPageSize)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.title = name;
+      grid.append(button);
+      if (albumView === 'folders') {
+        button.className = 'album-folder';
+        const label = document.createElement('span');
+        label.textContent = name;
+        button.append(label);
+        button.addEventListener('click', () => refreshAlbum({
+          source: albumLocation.source, folders: [...albumLocation.folders, name],
+        }));
+        continue;
+      }
+      const photo = { ...albumLocation, name };
+      button.setAttribute('aria-pressed', 'false');
+      fillThumbnail(button, photo, albumImages.signal);
+      button.addEventListener('click', () => {
+        if (pickingPhoto) return;
+        selectedPhoto = photo;
+        qsa('button', grid).forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+        $('pickerStatus').classList.remove('error');
+        $('pickerStatus').textContent = name;
+        $('pickerOpen').disabled = false;
+      });
+      button.addEventListener('dblclick', openSelectedPhoto);
+    }
+  }
+
+  async function refreshAlbum(location = albumLocation, preferFolders = false) {
+    albumRequest?.abort();
+    albumRequest = new AbortController();
+    const { signal } = albumRequest;
+    albumLocation = location;
+    qsa('[data-source]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.source === location.source));
+    });
+    $('albumLocation').classList.toggle('hidden', !location.folders.length);
+    $('albumPath').textContent = location.folders.at(-1) || '';
+    $('albumReload').disabled = true;
+    albumItems = { photos: [], folders: [] };
+    albumPage = 0;
+    albumView = 'photos';
+    renderAlbum();
+    const hint = $('albumHint');
+    hint.dataset.i18n = 'upload.loading';
+    hint.textContent = t('upload.loading');
+    try {
+      const response = await albumPost('browse', location, signal);
+      const items = await response.json();
+      if (signal.aborted) return;
+      albumItems = items;
+      if (items.folders.length && (preferFolders || !items.photos.length)) albumView = 'folders';
+      hint.dataset.i18n = 'upload.empty';
+    } catch (error) {
+      if (signal.aborted) return;
+      hint.dataset.i18n = albumErrorKey(error, 'upload.unavailable');
+    }
+    hint.textContent = t(hint.dataset.i18n);
+    renderAlbum();
+    $('albumReload').disabled = false;
+  }
+
+  function canPickPhoto() {
+    return currentStage === 'capture' && !imageFile && !pickingPhoto && !$('cameraModal').classList.contains('open');
+  }
+
+  function openSelectedPhoto() {
+    const photo = selectedPhoto;
+    if (!photo) return;
+    pickPhoto(async () => {
+      const response = await albumPost('photo', photo, albumRequest.signal);
+      const blob = await response.blob();
+      return new File([blob], photo.name, { type: blob.type });
+    });
+  }
+
+  async function pickPhoto(getFile, errorKey = 'upload.missing') {
+    if (!canPickPhoto()) return;
+    const picker = $('photoPicker');
+    const fromPicker = picker.open;
+    pickingPhoto = true;
+    picker.setAttribute('aria-busy', 'true');
+    $('pickerOpen').disabled = true;
+    $('cameraOpenBtn').disabled = true;
+    try {
+      const file = await getFile();
+      if (fromPicker && !picker.open) return;
+      if (!file) return uploadHint(errorKey, true);
+      if (currentStage === 'capture') await handleFile(file, { fromPicker });
+      if (imageFile && fromPicker) picker.close();
+    } catch (error) {
+      if (!fromPicker || picker.open) uploadHint(fromPicker ? albumErrorKey(error, errorKey) : errorKey, true);
+    } finally {
+      pickingPhoto = false;
+      $('cameraOpenBtn').disabled = false;
+      picker.removeAttribute('aria-busy');
+      $('pickerOpen').disabled = !selectedPhoto;
+    }
   }
 
   function setupUpload() {
     const dz = $('dropzone');
-    const fi = $('fileInput');
-    fi.addEventListener('change', () => {
-      if (fi.files[0]) handleFile(fi.files[0]);
-      fi.value = '';
+    const picker = $('photoPicker');
+    dz.addEventListener('click', () => {
+      if (!canPickPhoto() || picker.open) return;
+      picker.showModal();
+      refreshAlbum();
+    });
+    dz.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        dz.click();
+      }
+    });
+    $('pickerClose').addEventListener('click', () => picker.close());
+    $('pickerCancel').addEventListener('click', () => picker.close());
+    $('pickerOpen').addEventListener('click', openSelectedPhoto);
+    picker.addEventListener('click', event => {
+      if (event.target !== picker) return;
+      const r = picker.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) picker.close();
+    });
+    picker.addEventListener('close', resetAlbum);
+    qsa('[data-source]').forEach(btn => btn.addEventListener('click', () => {
+      refreshAlbum({ source: btn.dataset.source, folders: [] });
+    }));
+    $('albumUp').addEventListener('click', () => {
+      refreshAlbum({ source: albumLocation.source, folders: albumLocation.folders.slice(0, -1) }, true);
+    });
+    $('albumToggle').addEventListener('click', () => {
+      albumView = albumView === 'photos' ? 'folders' : 'photos';
+      albumPage = 0;
+      renderAlbum();
+    });
+    $('albumReload').addEventListener('click', () => {
+      refreshAlbum(albumLocation, albumView === 'folders');
+    });
+    $('albumPrev').addEventListener('click', () => { albumPage--; renderAlbum(); });
+    $('albumNext').addEventListener('click', () => { albumPage++; renderAlbum(); });
+    document.addEventListener('paste', (event) => {
+      if (!canPickPhoto()) return;
+      const photo = Array.from(event.clipboardData?.files || []).find(file => file.type.startsWith('image/'));
+      if (!photo) return uploadHint('upload.pasteHelp', true);
+      event.preventDefault();
+      pickPhoto(() => photo);
     });
     ['dragenter', 'dragover'].forEach((ev) => {
       dz.addEventListener(ev, (e) => {
@@ -786,7 +1101,7 @@
       e.preventDefault(); e.stopPropagation();
       dz.classList.remove('hot');
       const file = e.dataTransfer?.files?.[0];
-      if (file) handleFile(file);
+      if (file) pickPhoto(() => file);
     });
     ['dragover', 'drop'].forEach((ev) => {
       document.addEventListener(ev, (e) => {
@@ -797,6 +1112,7 @@
     $('removeBtn').addEventListener('click', (e) => { e.stopPropagation(); clearImage(); });
     $('retakeBtn').addEventListener('click', (e) => { e.stopPropagation(); openCamera(); });
     $('cameraOpenBtn').addEventListener('click', (e) => { e.preventDefault(); openCamera(); });
+    $('toPortraitBtn').addEventListener('click', () => enterModeAndStyle('portrait'));
     $('toStyleBtn').addEventListener('click', () => enterModeAndStyle('image'));
     $('toVideoBtn')?.addEventListener('click', () => enterModeAndStyle('video'));
   }
@@ -843,57 +1159,46 @@
     btn.disabled = !cameraFaceOk;
   }
 
-  async function handleFile(file, { skipFaceCheck = false } = {}) {
+  async function handleFile(file, { skipFaceCheck = false, fromPicker = false } = {}) {
     const name = (file.name || '').toLowerCase();
-    const looksImage = (file.type && file.type.startsWith('image/')) ||
-      /\.(jpe?g|png|webp|gif|bmp)$/i.test(name);
-    if (!looksImage) { alert('请上传图片 / Please upload an image'); return; }
-    if (file.size > 15 * 1024 * 1024) { alert('图片过大 / max 15MB'); return; }
+    const looksImage = file.type ? /^image\/(jpeg|png|webp|gif)$/i.test(file.type) : /\.(jpe?g|png|webp|gif)$/i.test(name);
+    if (!looksImage) return uploadHint('upload.invalid', true);
+    if (file.size > 15 * 1024 * 1024) return uploadHint('upload.large', true);
 
     if (!skipFaceCheck && window.FaceGuard) {
-      const hint = $('uploadFaceHint');
-      if (hint) hint.textContent = t('face.checking');
+      uploadHint('face.checking');
       try {
         await warmFaceGuard();
         const assessed = await window.FaceGuard.checkFile(file);
-        if (!assessed.ok) {
-          if (hint) hint.textContent = t('face.uploadHint');
-          alert(t(faceReasonKey(assessed.reason)));
-          return;
-        }
+        if (fromPicker && !$('photoPicker').open) return;
+        if (!assessed.ok) return uploadHint(faceReasonKey(assessed.reason), true);
       } catch (err) {
         console.warn(err);
-        if (hint) hint.textContent = t('face.uploadHint');
-        alert(t('face.error'));
-        return;
+        if (fromPicker && !$('photoPicker').open) return;
+        return uploadHint('face.error', true);
       }
-      if (hint) hint.textContent = t('face.uploadHint');
+      uploadHint('face.uploadHint');
     }
 
+    if (currentStage !== 'capture') return;
     imageFile = file;
     if (imageUrl) URL.revokeObjectURL(imageUrl);
     imageUrl = URL.createObjectURL(file);
     $('preview').src = imageUrl;
-    $('uploadActions').classList.add('hidden');
-    $('editor').classList.remove('hidden');
-    const badge = $('previewFaceBadge');
-    if (badge) {
-      badge.className = 'face-badge ok';
-      badge.textContent = t('face.ok');
+    updatePortraitEditor();
+    if (!reducedTransitMotion.matches) {
+      gsap.fromTo('#editor', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
     }
-    setCaptureButtonsEnabled(true);
-    gsap.fromTo('#editor', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' });
   }
 
   function clearImage() {
     imageFile = null;
     if (imageUrl) URL.revokeObjectURL(imageUrl);
     imageUrl = null;
-    $('editor').classList.add('hidden');
-    $('uploadActions').classList.remove('hidden');
-    setCaptureButtonsEnabled(false);
-    const hint = $('uploadFaceHint');
-    if (hint) hint.textContent = t('face.uploadHint');
+    $('preview').removeAttribute('src');
+    updatePortraitEditor();
+    if (currentStage === 'capture') $('dropzone').focus({ preventScroll: true });
+    uploadHint('face.uploadHint');
   }
 
   function setupCamera() {
@@ -1059,6 +1364,7 @@
       btn.textContent = LANG === 'zh' ? c.name_zh : c.name_en;
       btn.addEventListener('click', () => {
         activeCategory = c.key;
+        updateDeckHeader();
         renderCategoryChips();
         wrap.querySelector('.on').focus({ preventScroll: true });
         renderStyles(true);
@@ -1099,10 +1405,71 @@
     });
   }
 
+  function previewCoverUrl(src) {
+    return src.replace(/\.(mp4|webm)(?=$|\?)/i, '.jpg');
+  }
+
+  function addTemplatePreview(cover, src) {
+    const video = document.createElement('video');
+    video.className = 'card-media';
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('aria-hidden', 'true');
+
+    // Leave the JPG underneath until a decoded frame is actually on screen.
+    const showFrame = () => {
+      if (!video.paused && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        video.classList.add('has-frame');
+      }
+    };
+    const showCover = () => video.classList.remove('has-frame');
+    video.addEventListener('playing', () => {
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(showFrame);
+      else showFrame();
+    });
+    video.addEventListener('waiting', showCover);
+    video.addEventListener('pause', showCover);
+    video.addEventListener('error', () => video.remove(), { once: true });
+    video.src = src;
+    cover.after(video);
+  }
+
+  function stopTemplatePreviews() {
+    if (!previewObserver) return;
+    previewObserver.disconnect();
+    previewObserver = null;
+    qsa('#styleDeck video.card-media').forEach(video => video.pause());
+  }
+
+  function startTemplatePreviews() {
+    if (previewObserver || !window.IntersectionObserver || mediaMode !== 'video' ||
+        currentStage !== 'style' || document.hidden || $('stage-loading').classList.contains('active')) return;
+
+    // Observe the stable card bounds, not the rotating face used by the flip animation.
+    previewObserver = new IntersectionObserver((entries, observer) => {
+      if (observer !== previewObserver) return;
+      for (const { target, isIntersecting } of entries) {
+        const video = target.querySelector('video.card-media');
+        if (!video) continue;
+        if (isIntersecting) video.play().catch(() => video.classList.remove('has-frame'));
+        else video.pause();
+      }
+    }, { root: $('stage-style') });
+    qsa('#styleDeck video.card-media').forEach(video => previewObserver.observe(video.closest('.card-stage')));
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopTemplatePreviews();
+    else startTemplatePreviews();
+  });
+
   function renderStyles(animate) {
     const deck = $('styleDeck');
     if (!deck) return;
     cardObserver?.disconnect();
+    stopTemplatePreviews();
     deck.innerHTML = '';
 
     const isVideo = mediaMode === 'video';
@@ -1114,7 +1481,7 @@
     list.forEach((s, index) => {
       const card = document.createElement('article');
       card.className = 'poker'
-        + (isVideo ? ' is-video' : '')
+        + (isVideo ? ' is-video' : s.category === 'portrait' ? ' is-portrait' : '')
         + (selectedStyle && selectedStyle.id === s.id ? ' selected' : '');
       card.dataset.styleId = s.id;
       card.tabIndex = 0;
@@ -1127,9 +1494,6 @@
       const caption = isVideo ? `${category} · ${s.duration || 5} s` : category;
       const mediaSrc = s.preview || `/assets/previews/${isVideo ? 'templates' : 'styles'}/${s.id}.jpg`;
       const isVideoPreview = isVideo && /\.(mp4|webm)(?:$|\?)/i.test(mediaSrc);
-      const mediaHtml = isVideoPreview
-        ? `<video class="card-media" src="${mediaSrc}" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>`
-        : `<img class="card-media" src="${mediaSrc}" alt="" loading="lazy" decoding="async">`;
       card.setAttribute('aria-label', `${s.name} · ${pickText}`);
       card.innerHTML = `
         <div class="card-stage"><div class="card-tilt"><div class="poker-inner">
@@ -1149,7 +1513,7 @@
             </svg>
           </div>
           <div class="face face-front">
-            ${mediaHtml}
+            <img class="card-media" alt="" loading="lazy" decoding="async">
             <div class="card-sheen"></div>
             <div class="card-hud"><span>${number}</span><span>${category}</span></div>
             <div class="card-veil"><p>${s.desc || ''}</p><span class="card-action">${pickText}${ARROW_DIAG_SVG}</span></div>
@@ -1160,30 +1524,12 @@
           <h3 class="card-title"><span class="title-arrow" aria-hidden="true">→</span><span class="title-roller"><span>${s.name}</span><span aria-hidden="true">${s.name}</span></span></h3>
         </div>`;
 
-      card.querySelector('.card-meta').textContent = [caption, modelName, number].filter(Boolean).join(' · ');
-      const mediaEl = card.querySelector('.card-media');
-      if (mediaEl && mediaEl.tagName === 'IMG') {
-        mediaEl.addEventListener('error', () => {
-          if (!mediaEl.dataset.fallback) {
-            mediaEl.dataset.fallback = '1';
-            mediaEl.src = '/assets/previews/base.jpg';
-          }
-        });
-      }
-      if (mediaEl && mediaEl.tagName === 'VIDEO') {
-        mediaEl.addEventListener('error', () => {
-          if (mediaEl.dataset.fallback) return;
-          mediaEl.dataset.fallback = '1';
-          const img = document.createElement('img');
-          img.className = 'card-media';
-          img.alt = '';
-          img.src = `/assets/previews/templates/${s.id}.jpg`;
-          mediaEl.replaceWith(img);
-        });
-        const tryPlay = () => { mediaEl.play().catch(() => {}); };
-        mediaEl.addEventListener('loadeddata', tryPlay, { once: true });
-        tryPlay();
-      }
+      card.querySelector('.card-meta').textContent = s.category === 'portrait'
+        ? s.desc : [caption, modelName, number].filter(Boolean).join(' · ');
+      const cover = card.querySelector('img.card-media');
+      cover.addEventListener('error', () => { cover.src = '/assets/previews/base.jpg'; }, { once: true });
+      cover.src = previewCoverUrl(mediaSrc);
+      if (isVideoPreview) addTemplatePreview(cover, mediaSrc);
 
       const trigger = (e) => {
         e.preventDefault();
@@ -1198,6 +1544,7 @@
     });
 
     if (animate || currentStage === 'style') playCardEntrance();
+    startTemplatePreviews();
   }
 
   function playCardEntrance() {
@@ -1240,7 +1587,9 @@
     fd.append('image', imageFile);
     fd.append(isVideo ? 'template_id' : 'style_id', item.id);
     fd.append('subject', DEFAULT_SUBJECT);
-    fd.append('prompt', (item.prompt || '').replaceAll('{subject}', DEFAULT_SUBJECT));
+    const local = !isVideo && serverHealth.image_mode === 'qwen_local';
+    const prompt = (local && localImagePrompts[item.id]) || item.prompt || '';
+    fd.append('prompt', prompt.replaceAll('{subject}', DEFAULT_SUBJECT));
     return fd;
   }
 
@@ -1272,12 +1621,13 @@
     $('genProgressBar').style.width = value + '%';
   }
 
-  function playTransit(direction, { status = '', playbackRate = 1 } = {}) {
+  function playTransit(direction, { status = '', playbackRate = 1, maxMs = 0 } = {}) {
     const [source, poster] = transitFilms[direction];
     const overlay = $('stage-loading');
     const video = $('generationTransit');
     const skip = $('skipTransit');
     video.poster = poster;
+    stopTemplatePreviews();
     qs('.app').inert = true;
     overlay.classList.add('active');
     overlay.setAttribute('aria-hidden', 'false');
@@ -1316,12 +1666,14 @@
       overlay.addEventListener('transitclose', finish);
       skip.focus({ preventScroll: true });
       resetStallTimer();
+      if (maxMs > 0) setTimeout(finish, maxMs);
       video.play().catch(finish);
     });
   }
 
   async function returnToCatalog() {
     if (currentStage !== 'result' || $('stage-loading').classList.contains('active')) return;
+    stopTicketPoll();
     pauseResultVideo();
     if (!reducedTransitMotion.matches) await playTransit('return', { playbackRate: 1.25 });
     goTo('style', { animate: false });
@@ -1344,6 +1696,7 @@
           overlay.setAttribute('aria-hidden', 'true');
           gsap.set(overlay, { clearProps: 'opacity' });
           qs('.app').inert = false;
+          startTemplatePreviews();
           resolve();
         },
       });
@@ -1353,49 +1706,55 @@
   function fillResult(data, { reloadMedia = true } = {}) {
     lastResultData = data;
     const isVideo = data.media_type === 'video';
+    const ready = data.status === 'ready';
+    const failed = data.status === 'failed';
+    const pending = !ready && !failed;
+    const item = (isVideo ? VIDEO_TEMPLATES : STYLES).find(s => s.id === data.style_id) || selectedStyle;
+    const itemName = item?.name || data.style_name || data.style_id || '';
     const code = data.code || '';
-    const url = data.media_url || data.video_url || data.image_url || '';
 
-    $('resultCode').textContent = code;
-    if ($('resultCodeHint')) $('resultCodeHint').textContent = t(isVideo ? 'result.videoCodeHint' : 'result.codeHint');
-    if ($('resultCodeLabel')) $('resultCodeLabel').textContent = t(isVideo ? 'result.videoCodeLabel' : 'result.codeLabel');
-
-    const imgEl = $('resultImage');
-    const vidEl = $('resultVideo');
-
-    if (isVideo) {
-      imgEl.classList.add('hidden');
-      vidEl.classList.remove('hidden');
-      if (reloadMedia) {
-        imgEl.removeAttribute('src');
-        vidEl.src = url ? `${url}?t=${Date.now()}` : '';
-        vidEl.load();
-        vidEl.play().catch(() => {});
-      }
-    } else {
-      pauseResultVideo();
-      vidEl.classList.add('hidden');
-      imgEl.classList.remove('hidden');
-      if (reloadMedia) {
-        vidEl.removeAttribute('src');
-        imgEl.src = url ? `${url}?t=${Date.now()}` : '';
-      }
+    $('stage-result').dataset.status = data.status;
+    const titleKey = isVideo ? 'result.pendingVideo' : 'result.pendingImage';
+    $('resultTitle').textContent = t(ready ? 'result.title' : failed ? 'result.failedTitle' : titleKey);
+    $('resultSub').textContent = t(ready ? 'result.sub' : failed ? 'result.failed' : 'result.pending');
+    if (pending && isVideo && serverHealth.video_mode === 'wan_local') {
+      $('resultSub').textContent = LANG === 'zh' ? '本机生成需要几分钟，记下取件码即可离开。'
+        : 'Local generation takes several minutes. Save your pickup code before leaving.';
     }
+    $('resultCode').textContent = code;
+    $('resultProgress').hidden = !pending;
+    $('resultMediaWrap').classList.toggle('hidden', !ready);
+    $('downloadBtn').hidden = !ready;
 
-    const itemName = data.style_name || selectedStyle?.name || data.style_id || '';
     $('resultMeta').textContent = itemName;
+    if (pending) {
+      const cover = $('resultCover');
+      cover.onerror = () => {
+        cover.onerror = null;
+        cover.src = '/assets/previews/base.jpg';
+      };
+      cover.src = previewCoverUrl(item?.preview || '/assets/previews/base.jpg');
+    }
+    if (!ready) return;
 
+    const url = data.media_url || data.video_url || data.image_url;
     const dl = $('downloadBtn');
-    setButtonText(dl, t(isVideo ? 'result.downloadVideo' : 'result.download'));
-    dl.href = url || '#';
-    const ext = isVideo ? 'mp4' : 'jpg';
-    dl.download = code ? `${code}.${ext}` : `result.${ext}`;
-
-    const usedProv = data.mode || (isVideo ? serverHealth.video_mode : serverHealth.image_mode);
-    $('resultMode').textContent = modeLabelForProvider(usedProv);
+    $('downloadLabel').textContent = t(isVideo ? 'result.downloadVideo' : 'result.download');
+    dl.href = url;
+    dl.download = (code || 'result') + (isVideo ? '.mp4' : '.jpg');
+    const img = $('resultImage');
+    const video = $('resultVideo');
+    img.alt = itemName;
+    video.setAttribute('aria-label', itemName);
+    if (!reloadMedia) return;
+    img.classList.toggle('hidden', isVideo);
+    video.classList.toggle('hidden', !isVideo);
+    const media = isVideo ? video : img;
+    media.src = url;
+    if (isVideo) video.play().catch(() => {});
   }
 
-  async function readGeneration(response, onStage) {
+  async function readGeneration(response, onStage, onTicket) {
     if (!response.headers.get('content-type')?.includes('application/x-ndjson')) return response.json();
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -1409,87 +1768,103 @@
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line);
+          if (event.ticket && onTicket) await onTicket(event.ticket);
           if (event.error) throw new Error(event.error);
           if (event.result) return event.result;
           if (event.stage) onStage(event.stage);
         }
-        if (done) throw new Error(t('load.interrupted'));
+        if (done) return null;
       }
     } finally {
       reader.releaseLock();
     }
   }
 
+  let submitting = false;
+  let ticketWatch;
+
+  function stopTicketPoll() {
+    if (!ticketWatch) return;
+    clearInterval(ticketWatch.clock);
+    clearTimeout(ticketWatch.poll);
+    ticketWatch.controller.abort();
+    ticketWatch = null;
+  }
+
+  function watchTicket(ticket, started) {
+    stopTicketPoll();
+    const watch = { controller: new AbortController() };
+    ticketWatch = watch;
+    const tick = () => {
+      const elapsed = Math.floor((performance.now() - started) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      $('resultElapsed').textContent = pad(Math.floor(elapsed / 60)) + ':' + pad(elapsed % 60);
+    };
+    tick();
+    watch.clock = setInterval(tick, 1000);
+
+    // The API reports a state, not a percentage. Poll independently of the elapsed clock.
+    async function poll() {
+      try {
+        const res = await fetch('/api/photos/' + encodeURIComponent(ticket.code), {
+          signal: watch.controller.signal, cache: 'no-store',
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (ticketWatch !== watch) return;
+          if (data.status === 'ready' || data.status === 'failed') {
+            stopTicketPoll();
+            fillResult(data);
+            return;
+          }
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') console.warn(err);
+      }
+      if (ticketWatch === watch) watch.poll = setTimeout(poll, 3000);
+    }
+    poll();
+  }
+
   async function genOne(item) {
     const isVideo = mediaMode === 'video';
     const endpoint = isVideo ? '/api/transform-video' : '/api/transform';
-    if ($('stage-loading').classList.contains('active')) return;
+    if (submitting || $('stage-loading').classList.contains('active')) return;
+    submitting = true;
     const started = performance.now();
-    let pending = true;
-    let ticker;
-    let stage = 'preparing';
-    let stageStarted = started;
-    // The provider exposes milestones. Interpolate only within the current milestone.
-    const stages = {
-      preparing: [0, 12, 5, 'load.preparing'],
-      rendering: [12, 92, isVideo ? 75 : 25, isVideo ? 'load.videoTitle' : 'load.title'],
-      saving: [92, 99, 4, 'load.saving'],
-    };
-    function updateProgress() {
-      const now = performance.now();
-      const [low, high, seconds, label] = stages[stage];
-      const fraction = 1 - Math.exp(-(now - stageStarted) / (1000 * seconds));
-      const estimate = Math.round(low + (high - low) * fraction);
-      $('genOverlayHint').textContent = t(label);
-      setWaitProgress(estimate);
-    }
-    const controller = new AbortController();
-    // Allow time for the provider to upload, render, and download the result.
-    const deadline = setTimeout(() => controller.abort(), 35 * 60 * 1000);
-    playTransit('forward', { status: t(isVideo ? 'load.videoTitle' : 'load.title') }).then(() => {
-      if (!pending) return;
-      $('generationTransit').hidden = true;
-      $('stage-loading').classList.add('waiting');
-      $('stage-loading').append($('pointerWave'));
-      updateProgress();
-      $('genOverlayStyle').textContent = [item.emoji, item.name].filter(Boolean).join(' ');
-      $('loadCount').setAttribute('aria-label', t('load.estimate'));
-      $('loadCount').title = t('load.estimate');
-      startWaitScene();
-      ticker = setInterval(updateProgress, 1000);
+    let released = false;
+    const transit = playTransit('forward', {
+      playbackRate: 2.8,
+      maxMs: 3200,
+      status: t('load.quick'),
     });
     try {
-      const res = await fetch(endpoint, { method: 'POST', headers: { Accept: 'application/x-ndjson' },
-        body: buildForm(item, isVideo), signal: controller.signal });
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/x-ndjson' },
+        body: buildForm(item, isVideo),
+      });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
         throw new Error(e.detail || res.statusText);
       }
-      const data = await readGeneration(res, (next) => {
-        if (!Object.hasOwn(stages, next) || stage === next) return;
-        stage = next;
-        stageStarted = performance.now();
-        if (ticker) updateProgress();
+      await readGeneration(res, () => {}, async (ticket) => {
+        await transit;
+        released = true;
+        submitting = false;
+        await hideLoading();
+        fillResult(ticket);
+        window.__hasGeneratedResult = true;
+        goTo('result', { animate: false });
+        if (ticket.status === 'pending') watchTicket(ticket, started);
+        $('stage-result').focus({ preventScroll: true });
       });
-      pending = false;
-      clearInterval(ticker);
-      setWaitProgress(100);
-      fillResult(data);
-      window.__hasGeneratedResult = true;
-      goTo('result', { animate: false });
-      const activeMediaEl = data.media_type === 'video' ? '#resultVideo' : '#resultImage';
-      gsap.set(activeMediaEl, { opacity: 0, y: 36, filter: 'blur(10px)' });
-      await hideLoading();
-      $('stage-result').focus({ preventScroll: true });
-      gsap.to(activeMediaEl, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.95, ease: 'power3.out' });
     } catch (err) {
-      pending = false;
+      if (released) return;
+      submitting = false;
+      await transit;
       await hideLoading();
-      if (controller.signal.aborted) throw new Error(t('load.timeout'));
-      throw err;
-    } finally {
-      clearInterval(ticker);
-      clearTimeout(deadline);
+      alert('生成失败 / Generation failed: ' + err.message);
     }
   }
 
@@ -1514,12 +1889,13 @@
         if (copied) selection.removeAllRanges();
       }
       clearTimeout(resetLabel);
-      setButtonText(copyButton, t(copied ? 'result.copied' : 'result.copyManually'));
-      resetLabel = setTimeout(() => setButtonText(copyButton, t('result.copy')), copied ? 2000 : 5000);
+      $('copyCodeLabel').textContent = t(copied ? 'result.copied' : 'result.copyManually');
+      resetLabel = setTimeout(() => { $('copyCodeLabel').textContent = t('result.copy'); }, copied ? 2000 : 5000);
     });
     $('againBtn').addEventListener('click', returnToCatalog);
     $('homeBtn').addEventListener('click', () => {
       selectedStyle = null;
+      clearImage();
       goTo('home');
     });
   }
@@ -1570,9 +1946,8 @@
 
     const bootTasks = [
       fetchCatalogs(LANG),
-      fetch('/api/health').then((r) => r.json()).then((h) => {
+      fetch('/api/health').then((r) => r.json()).then(async (h) => {
         serverHealth = {
-          mode: h.mode || 'demo',
           image_mode: h.image_mode || h.mode || 'demo',
           video_mode: h.video_mode || h.mode || 'demo',
           model: h.model || '',
@@ -1580,6 +1955,11 @@
           pickup_url: h.pickup_url || serverHealth.pickup_url,
         };
         applyPickupLinks();
+        if (serverHealth.image_mode === 'qwen_local') {
+          // A running server may still have an older catalog. Fall back to it if offline.
+          const response = await fetch('/assets/qwen-prompts.json', { cache: 'no-cache' });
+          if (response.ok) localImagePrompts = await response.json();
+        }
       }).catch(() => {}),
     ];
     if (!skipPreloader) bootTasks.unshift(runPreloader());

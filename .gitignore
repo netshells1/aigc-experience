@@ -9,6 +9,23 @@ env/
 # Env / secrets
 .env
 .env.local
+.env.*
+!.env.example
+
+# Model deployments and local inference weights
+model/
+models/
+weights/
+checkpoints/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.tflite
+*.task
+*.bin
 
 # Generated outputs（含 年/月/风格 子目录）
 /output/**
@@ -16,6 +33,8 @@ env/
 
 # Local database
 /data/
+/本地相册/*
+!/本地相册/.gitkeep
 *.db
 *.db-journal
 *.db-wal

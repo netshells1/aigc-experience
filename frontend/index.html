@@ -4,10 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AIGC Experience · 一张照片，百种风格与动态大片</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/assets/css/experience.css?v=20261215VideoPreview" />
+<link href="/assets/vendor/fonts.css" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/css/experience.css?v=20261221Studio" />
 <link rel="stylesheet" href="/assets/css/waves.css?v=20261210g" />
 <script>
   try {
@@ -39,7 +37,7 @@
   <header class="topbar">
     <a class="brand display" href="/" id="brandHome">AIGC <span>EXPERIENCE</span></a>
     <div class="topbar-right">
-      <span id="modeBadge" class="chip"><i class="chip-dot"></i><b id="modeBadgeText">演示模式</b></span>
+      <span id="modeBadge" hidden data-i18n="mode.demo">演示模式</span>
       <div class="lang">
         <button type="button" id="langZh" class="on">中</button>
         <button type="button" id="langEn">EN</button>
@@ -67,15 +65,20 @@
       </section>
 
       <section id="stage-capture" class="stage stage-center" data-stage="capture" tabindex="-1" inert>
-        <button type="button" class="back-link" data-back="home" data-i18n="nav.back">← 返回首页</button>
-        <div class="stage-kicker mono" data-i18n="capture.kicker">STEP 01 // PORTRAIT INPUT</div>
-        <h2 class="stage-title display js-split" data-i18n="capture.title">准备你的照片</h2>
-        <p class="stage-sub" data-i18n="capture.sub">上传人像或调用系统摄像头拍照，确认后进入风格图或动态视频创作。</p>
+        <div class="capture-nav">
+          <button type="button" class="back-link" data-back="home" data-i18n="nav.back">← 返回首页</button>
+          <div class="face-badge" id="previewFaceBadge" role="status" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <span data-i18n="face.ok">已识别正脸</span>
+          </div>
+        </div>
         <div class="capture-single">
-          <div class="panel capture-panel">
-            <div id="uploadActions">
-              <div class="dropzone" id="dropzone">
-                <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" />
+          <div id="uploadActions">
+            <div class="stage-kicker mono" data-i18n="capture.kicker">STEP 01 // PORTRAIT INPUT</div>
+            <h2 class="stage-title display js-split" data-i18n="capture.title">准备你的照片</h2>
+            <p class="stage-sub" data-i18n="capture.sub">上传一张正脸照，或使用摄像头拍摄。</p>
+            <div class="panel capture-panel">
+              <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="photoPicker">
                 <div class="dropzone-inner">
                   <div class="dropzone-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v1.75A1.75 1.75 0 005.75 20h12.5A1.75 1.75 0 0020 18.25V16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -84,29 +87,60 @@
                   <p style="margin:8px 0 0;color:var(--muted);font-size:0.92rem;" data-i18n="upload.hint">JPG / PNG / WebP · 建议清晰正脸半身照</p>
                 </div>
               </div>
-              <p class="face-hint" id="uploadFaceHint" data-i18n="face.uploadHint">上传后将自动校验正脸姿态</p>
+              <p class="face-hint" id="uploadFaceHint" role="status" data-i18n="face.uploadHint">上传后将自动校验正脸姿态</p>
               <div class="or-row" data-i18n="upload.or">或者</div>
               <button type="button" class="btn btn-dark btn-full" id="cameraOpenBtn" data-i18n="upload.camera">打开摄像头现场拍摄</button>
             </div>
-            <div id="editor" class="hidden">
+          </div>
+          <div id="editor" class="hidden">
+            <div class="preview-stage">
               <div class="preview-wrap">
-                <img id="preview" alt="preview" />
-                <div class="preview-actions">
-                  <button type="button" class="mini-btn" id="retakeBtn" data-i18n="upload.retake">重拍</button>
-                  <button type="button" class="mini-btn" id="removeBtn" aria-label="移除">✕</button>
-                </div>
-                <div class="face-badge ok" id="previewFaceBadge" data-i18n="face.ok">已识别正脸</div>
+                <img id="preview" alt="人像预览" />
+                <i aria-hidden="true"></i><i aria-hidden="true"></i>
+                <i aria-hidden="true"></i><i aria-hidden="true"></i>
               </div>
             </div>
+            <div class="preview-actions">
+              <button type="button" id="retakeBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 10 3h4l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span data-i18n="upload.retake">重拍</span>
+              </button>
+              <button type="button" id="removeBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
+                <span data-i18n="upload.remove">移除</span>
+              </button>
+            </div>
+            <h2 class="mode-heading" data-i18n="capture.choose">选择创作方式</h2>
+            <div class="capture-modes">
+              <button type="button" class="capture-mode" id="toPortraitBtn" disabled hidden>
+                <img src="/assets/previews/styles/portrait_zanhua.jpg" alt="" loading="lazy" />
+                <svg class="mode-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4"/><circle cx="12" cy="10" r="3"/><path d="M6 19a6 6 0 0 1 12 0"/></svg>
+                <span class="mode-copy">
+                  <strong data-i18n="capture.toPortrait">精品写真</strong>
+                  <span data-i18n="capture.portraits">选择造型</span>
+                </span>
+                <svg class="mode-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button" class="capture-mode" id="toStyleBtn" disabled>
+                <img src="/assets/previews/styles/guofeng.jpg" alt="" loading="lazy" />
+                <svg class="mode-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m4 18 4-4 3 3 5-6 5 5"/></svg>
+                <span class="mode-copy">
+                  <strong data-i18n="capture.toImage">风格照片</strong>
+                  <span data-i18n="capture.styles">选择风格</span>
+                </span>
+                <svg class="mode-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+              <button type="button" class="capture-mode" id="toVideoBtn" disabled>
+                <img src="/assets/previews/templates/cyber_neon.jpg" alt="" loading="lazy" />
+                <svg class="mode-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>
+                <span class="mode-copy">
+                  <strong data-i18n="capture.toVideo">动态视频</strong>
+                  <span data-i18n="capture.templates">选择模板</span>
+                </span>
+                <svg class="mode-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="capture-footer capture-dual-actions">
-          <span class="magnetic">
-            <button type="button" class="btn btn-primary" id="toStyleBtn" disabled data-i18n="capture.toImage">图生图 · 选择风格</button>
-          </span>
-          <span class="magnetic">
-            <button type="button" class="btn btn-video" id="toVideoBtn" disabled data-i18n="capture.toVideo">图生视频 · 选择模板</button>
-          </span>
         </div>
       </section>
 
@@ -133,31 +167,49 @@
       </section>
 
       <section id="stage-result" class="stage stage-center" data-stage="result" tabindex="-1" inert>
-        <div class="stage-kicker mono" data-i18n="result.kicker">COMPLETE // ARCHIVE READY</div>
-        <h2 class="stage-title display js-split" data-i18n="result.title">生成完成</h2>
-        <p class="stage-sub" id="resultSub" data-i18n="result.sub">记下取件码，即可查询和下载作品。</p>
-        <span id="resultMode" class="chip result-mode"></span>
+        <div id="resultProgress" role="progressbar" aria-labelledby="resultTitle" hidden>
+          <div class="result-orbit" aria-hidden="true">
+            <div class="result-orbit-light"></div>
+            <img id="resultCover" alt="" />
+          </div>
+        </div>
+        <div role="status" aria-atomic="true">
+          <h2 class="stage-title display" id="resultTitle"></h2>
+        </div>
+        <div class="result-detail">
+          <span id="resultMeta"></span>
+          <span class="result-time">
+            <span data-i18n="result.elapsed">已等待</span>
+            <strong id="resultElapsed" class="mono" role="timer">00:00</strong>
+          </span>
+        </div>
         <div class="result-grid">
-          <div class="result-image" id="resultMediaWrap">
-            <img id="resultImage" alt="generated" />
+          <div class="result-image hidden" id="resultMediaWrap">
+            <img id="resultImage" alt="" />
             <video id="resultVideo" class="hidden" controls autoplay loop playsinline></video>
           </div>
-          <div class="panel result-panel">
-            <p id="resultCodeHint" style="margin:0;color:var(--muted);font-size:0.92rem;" data-i18n="result.codeHint">你的照片取件码</p>
-            <div class="code-box">
-              <div class="label mono" id="resultCodeLabel" data-i18n="result.codeLabel">PHOTO CODE</div>
-              <div class="code mono" id="resultCode"></div>
+          <div class="result-ticket">
+            <div class="result-number">
+              <div class="result-code-label">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Z"/><path stroke-dasharray="2 3" d="M15 6v12"/></svg>
+                <span data-i18n="result.codeLabel">取件码</span>
+              </div>
+              <div class="mono" id="resultCode"></div>
             </div>
-            <p id="resultMeta" class="mono" style="margin:16px 0 0;color:var(--muted);font-size:0.9rem;letter-spacing:0.06em;"></p>
-            <div class="result-actions">
-              <span class="magnetic"><button type="button" class="btn btn-primary" id="copyCodeBtn" aria-live="polite" aria-atomic="true" data-i18n="result.copy">复制取件码</button></span>
-              <span class="magnetic"><a class="btn btn-dark" id="downloadBtn" href="#" download data-i18n="result.download">下载照片</a></span>
-            </div>
-            <div class="result-actions">
-              <span class="magnetic"><button type="button" class="btn btn-ghost" id="againBtn" data-i18n="result.again">再试一款</button></span>
-              <span class="magnetic"><a class="btn btn-ghost js-pickup-link" href="http://localhost:8001/portrait" data-i18n="cta.pickup">凭编号取件</a></span>
-              <span class="magnetic"><button type="button" class="btn btn-ghost" id="homeBtn" data-i18n="result.home">回到首页</button></span>
-            </div>
+            <button type="button" id="copyCodeBtn" aria-live="polite" aria-atomic="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg>
+              <span id="copyCodeLabel" data-i18n="result.copy">复制</span>
+            </button>
+          </div>
+          <p id="resultSub"></p>
+          <a id="downloadBtn" hidden download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <span id="downloadLabel"></span>
+          </a>
+          <div class="result-nav">
+            <button type="button" id="againBtn" data-i18n="result.again">再试一款</button>
+            <a class="js-pickup-link" href="http://localhost:8001/portrait" data-i18n="cta.pickup">凭编号取件</a>
+            <button type="button" id="homeBtn" data-i18n="result.home">回到首页</button>
           </div>
         </div>
       </section>
@@ -187,6 +239,59 @@
   </div>
 </div>
 
+<dialog id="photoPicker" aria-labelledby="pickerTitle">
+  <div class="picker-title">
+    <h3 id="pickerTitle" data-i18n="upload.picker">选择照片</h3>
+    <button type="button" id="pickerClose" aria-label="关闭 / Close">✕</button>
+  </div>
+  <div class="album-sources" role="group" aria-label="照片位置 / Photo location">
+    <button type="button" data-source="desktop" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>
+      <span data-i18n="upload.desktop">桌面</span>
+    </button>
+    <button type="button" data-source="downloads" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+      <span data-i18n="upload.downloads">下载</span>
+    </button>
+    <button type="button" data-source="pictures" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 4-4 3 3 5-6 5 6"/></svg>
+      <span data-i18n="upload.pictures">图片</span>
+    </button>
+    <button type="button" data-source="album" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4m4-9h6"/></svg>
+      <span data-i18n="upload.album">本地相册</span>
+    </button>
+  </div>
+  <div class="album-location hidden" id="albumLocation">
+    <button type="button" id="albumUp" data-i18n="upload.up">← 上一级</button>
+    <span id="albumPath" dir="auto"></span>
+  </div>
+  <div class="album-head">
+    <button type="button" id="albumToggle">
+      <span id="albumCategory" data-i18n="upload.photos">照片</span>
+      <span id="albumCount"></span>
+    </button>
+    <div class="album-pages hidden" id="albumPages">
+      <button type="button" id="albumPrev" aria-label="上一页 / Previous">‹</button>
+      <span id="albumPage" class="mono"></span>
+      <button type="button" id="albumNext" aria-label="下一页 / Next">›</button>
+    </div>
+    <button type="button" id="albumReload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M5 9a8 8 0 0 1 14-2l1 4M4 13l1 4a8 8 0 0 0 14-2"/></svg>
+      <span data-i18n="upload.refresh">刷新</span>
+    </button>
+  </div>
+  <div class="picker-content">
+    <div id="albumEmpty"><p id="albumHint" role="status"></p></div>
+    <div id="albumGrid" class="album-grid hidden"></div>
+  </div>
+  <p id="pickerStatus" role="status" data-i18n="upload.select">请选择一张照片</p>
+  <div class="picker-footer">
+    <button type="button" id="pickerCancel" data-i18n="upload.cancel">取消</button>
+    <button type="button" id="pickerOpen" disabled data-i18n="upload.open">打开</button>
+  </div>
+</dialog>
+
 <!-- Camera -->
 <div id="cameraModal" aria-hidden="true">
   <div class="camera-card">
@@ -215,11 +320,11 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="/assets/vendor/gsap.min.js"></script>
+<script src="/assets/vendor/three.min.js"></script>
 <script src="/assets/js/lusion-wave.js?v=20261210j"></script>
 <script src="/assets/js/pointer-wave.js?v=20261210h"></script>
-<script src="/assets/js/face-guard.js?v=20261210f"></script>
-<script src="/assets/js/experience.js?v=20261215VideoPreview"></script>
+<script src="/assets/js/face-guard.js?v=20261217Local"></script>
+<script src="/assets/js/experience.js?v=20261221Portraits"></script>
 </body>
 </html>

@@ -85,7 +85,6 @@ echo
 echo "========================================"
 echo "  ${GREEN}AIGC Experience 已启动${RESET}"
 echo "  竖屏体验： ${PORTRAIT_URL}"
-echo "  横屏页：   ${URL}"
 echo "  取件站：   ${PICKUP_URL}/portrait"
 echo "  按 Ctrl+C 可停止服务"
 echo "========================================"

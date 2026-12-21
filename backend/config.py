@@ -45,6 +45,8 @@ def _normalize_provider_name(name: str) -> str:
         return "dreamina"
     if raw in {"mock", "demo"}:
         return "mock"
+    if raw in {"qwen_local", "wan_local"}:
+        return raw
     return "auto"
 
 
@@ -52,6 +54,10 @@ def _normalize_provider_name(name: str) -> str:
 PROVIDER = _normalize_provider_name(os.getenv("PROVIDER", "auto"))
 IMAGE_PROVIDER = _normalize_provider_name(os.getenv("IMAGE_PROVIDER", "")) if os.getenv("IMAGE_PROVIDER", "").strip() else ""
 VIDEO_PROVIDER = _normalize_provider_name(os.getenv("VIDEO_PROVIDER", "")) if os.getenv("VIDEO_PROVIDER", "").strip() else ""
+
+QWEN_LOCAL_DIR = os.getenv("QWEN_LOCAL_DIR", "").strip()
+QWEN_IMAGE_SIZE = os.getenv("QWEN_IMAGE_SIZE", "768x1024").strip()
+WAN_LOCAL_DIR = os.getenv("WAN_LOCAL_DIR", "").strip()
 
 # 火山方舟 Ark（图生图 Seedream + 图生视频 Seedance）
 ARK_API_KEY = os.getenv("ARK_API_KEY", "").strip()
@@ -118,12 +124,22 @@ def find_dreamina_bin() -> Optional[str]:
 
 
 def resolve_provider(kind: str = "image") -> str:
-    """解析图片或视频所使用的 Provider：'ark' | 'dreamina' | 'mock'。"""
+    """解析图片或视频引擎。本机模型不可静默回退到在线服务。"""
     if _FORCE_MOCK:
         return "mock"
 
     override = IMAGE_PROVIDER if kind == "image" else VIDEO_PROVIDER
     choice = override or PROVIDER
+
+    if choice == "wan_local":
+        if kind != "video":
+            raise ValueError("wan_local 只支持视频，请单独配置 VIDEO_PROVIDER")
+        return choice
+
+    if choice == "qwen_local":
+        if kind != "image":
+            raise ValueError("qwen_local 只支持图片，请单独配置 IMAGE_PROVIDER")
+        return choice
 
     if choice == "mock":
         return "mock"
