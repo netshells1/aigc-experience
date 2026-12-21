@@ -4,6 +4,12 @@ chcp 65001 >nul
 title AIGC 一键启动
 pushd "%~dp0" || exit /b 1
 
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import qrcode" >nul 2>&1
+    if errorlevel 1 ".venv\Scripts\python.exe" -m pip install "qrcode>=7.4,<9"
+    ".venv\Scripts\python.exe" run.py --start-phone
+)
+
 set "STUDIO_PORT=8000"
 call :ensure_service "体验端" "." %STUDIO_PORT% experience
 if "%errorlevel%"=="23" goto fallback
@@ -11,7 +17,7 @@ if errorlevel 1 goto failed
 goto pickup
 
 :fallback
-echo 8000 端口的旧版服务不支持页内选图，本次改用 8002 端口。
+echo 8000 端口的旧版服务不支持当前体验页，本次改用 8002 端口。
 set "STUDIO_PORT=8002"
 call :ensure_service "体验端" "." %STUDIO_PORT% experience
 if errorlevel 1 goto failed
@@ -50,7 +56,7 @@ powershell.exe -NoProfile -Command ^
   "  try { $health = Invoke-RestMethod -Uri $url -TimeoutSec 2 } catch { $health = $null }" ^
   "  if ($health.ok -and $env:APP_KIND -eq 'experience' -and $health.pickup_url) {" ^
   "    $schema = Invoke-RestMethod -Uri ('http://127.0.0.1:' + $port + '/openapi.json') -TimeoutSec 4;" ^
-  "    if (!$schema.paths.'/api/album/browse'.post -or !$schema.paths.'/api/album/photo'.post) { exit 23 }" ^
+  "    if (!$schema.paths.'/api/transform'.post -or !$schema.paths.'/api/styles'.get) { exit 23 }" ^
   "    Write-Host ('体验端已就绪，端口 ' + $port); exit 0" ^
   "  }" ^
   "  if ($health.ok -and $env:APP_KIND -eq 'pickup' -and $health.service -eq 'pickup') { Write-Host ('取件端已就绪，端口 ' + $port); exit 0 }" ^

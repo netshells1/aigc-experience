@@ -23,7 +23,6 @@ from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, db
-from .album import router as album_router
 from .qwen_local import LocalQwenProvider
 from .wan_local import LocalWanProvider
 from .providers import (
@@ -39,7 +38,6 @@ logger = logging.getLogger("aigc_experience")
 
 app = FastAPI(title="AIGC Experience", version="1.3.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-app.include_router(album_router)
 
 db.init_db()
 

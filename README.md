@@ -52,6 +52,15 @@ python run.py
 - 生成页：`/`
 - 取图页：`/pickup`
 
+### 景区扫码传照片
+
+在设备上运行 `一键启动.bat` 或 `python run.py`，使用 `http://localhost:8000/portrait`。进入拍摄页后显示一次性二维码，游客可在手机上扫码、从相册选图、预览并确认发送。微信聊天中的图片可先保存到相册。也可以点「现场拍照」直接使用设备摄像头。大屏不提供电脑相册、拖放和粘贴入口。
+
+- 默认扫码链接使用本机局域网 IPv4 和 TCP 8003。游客手机需要能访问这台设备，现场 Wi-Fi 不能隔离手机与设备。局域网模式使用 HTTP，适合受控网络联调。正式部署建议通过独立的 HTTPS 域名接入。可在 `.env` 中填写 `PHONE_WIFI_NAME` 作为游客提示，多网卡时可指定 `PHONE_LAN_IP`。
+- 使用蜂窝网络时，需要先在自有 HTTPS 域名配置反向代理，仅将 `GET /phone`、`POST /phone/status`、`POST /phone/send` 转发至本机 8003，保留 `X-Upload` 和请求体长度，上限 15 MiB。代理应在本机或受控内网。设置 `PHONE_UPLOAD_URL=https://photos.example.org` 为实际域名，不含路径。请勿对公网开放 `/screen/*`、生成端、取件端或 8003 整个端口。配置变更后重启手机传图进程。
+- 手机服务为独立单进程，使用内存管理一次性照片，禁止多 worker。使用自定义启动器时另执行 `python run.py --start-phone`。大屏从回环地址读取照片，手机只有写入和查询状态的权限。二维码有效期 180 秒，扫码页过期后请重新扫码。离开拍摄页、换码、切换摄像头都会取消待收照片。大屏接收后清除中转图，成品仍按原有取件规则保存。
+- 上线前使用现场手机实测扫码、选图和确认，核对大屏预览，移除照片后验证旧码不可复用。无法连接时检查手机能否访问二维码中的地址、网络隔离及设备防火墙，现场相机仍可使用。
+
 ### 配置真实生成
 
 #### Windows 本机通义万相
@@ -124,7 +133,7 @@ output/
 
 ### 本机精品写真
 
-在已经部署本地 Qwen 的 Windows 电脑上，将 `IMAGE_PROVIDER` 设为 `qwen_local`，并把 `QWEN_LOCAL_DIR` 指向包含 `engine.py`、`model` 和 `runtime/Scripts/python.exe` 的目录。写真进程需要运行环境安装 Pillow 和 PyYAML。拍照或上传照片后，选择「精品写真」即可查看六套造型。生成页的「全部」与取件页也会优先展示这六套。
+在已经部署本地 Qwen 的 Windows 电脑上，将 `IMAGE_PROVIDER` 设为 `qwen_local`，并把 `QWEN_LOCAL_DIR` 指向包含 `engine.py`、`model` 和 `runtime/Scripts/python.exe` 的目录。写真进程需要运行环境安装 Pillow 和 PyYAML。拍照或上传照片后，进入「风格照片」，在「精品写真」分类中即可查看六套造型。生成页的「全部」与取件页也会优先展示这六套。
 
 - 展示和推理共用由即梦 8K 原图导出的 900 × 1200 样片，放在 `frontend/assets/previews/styles/<id>.jpg`。不需要在线调用即梦，也不需要向体验端部署 8K 原件。
 - `styles.yaml` 中 `qwen_reference: true` 表示双图生成。`qwen_face_box` 为模板人脸区域的左、上、右、下边界，按图片宽高归一化至 0–1。替换样片时需重新校准该区域。默认在推理时模糊此处，显示的样片保持完整。

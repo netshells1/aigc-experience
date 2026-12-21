@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>手机传照片 · AIGC Experience</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f7f9ff;background:radial-gradient(ellipse at 88% 0,#15314a,transparent 48%),#060911;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:470px;margin:auto;padding:6vh 22px 28px}header{font-size:13px;letter-spacing:.08em;color:#a8b2c5;font-weight:bold;margin-bottom:4vh}header b{font-size:17px;color:white}small{color:#76eaff;font-weight:600;letter-spacing:.13em}h1{margin:6px 0;font-size:31px}p{color:#bcc6db;font-size:14px;margin:0 0 20px}
+section{border:1px solid #ffffff20;background:#111727cb;padding:18px;border-radius:24px;text-align:center}
+#frame{min-height:156px;display:grid;place-items:center;margin-bottom:16px;border-radius:15px;background:#070c15;overflow:hidden}
+img{max-width:100%;max-height:34vh;object-fit:contain}svg{color:#7deeff}
+button{border:none;border-radius:32px;padding:15px 12px;font:600 16px system-ui;width:100%;color:#07101c;background:#f3f7ff}
+button:disabled{opacity:.5}button.secondary{background:none;color:#dae3f3;font-size:14px}#status{margin:16px 0 0;color:#99eefc}footer{text-align:center;color:#9daac1;font-size:12px;margin:20px 4px} [hidden]{display:none!important}
+</style></head>
+<body><main><header><b>AIGC</b> EXPERIENCE</header>
+<small>PHOTO TRANSFER</small><h1 id="title">选择一张照片</h1>
+<p id="intro">请选清晰的单人正脸照，避免遮挡五官。</p>
+<section>
+<div id="frame"><svg id="icon" width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="7" y="9" width="50" height="46" rx="9"/><circle cx="23" cy="24" r="5"/><path d="m9 46 13-11 9 8 12-14 14 14"/></svg>
+<img hidden id="preview" alt="发送前预览"></div>
+<input id="file" type="file" accept="image/*" hidden>
+<button id="send" hidden>发送到大屏</button><button id="pick" disabled>从手机相册选择</button>
+<p id="status" role="status">正在连接大屏…</p>
+</section>
+<footer id="note">发送后照片会在现场大屏显示。微信聊天中的照片可先保存到手机相册。</footer>
+</main><script>
+const byId=id=>document.getElementById(id),token=location.hash.slice(1);
+const file=byId('file'),pick=byId('pick'),send=byId('send'),preview=byId('preview'),statusText=byId('status');
+let photo=null,closed=false,checking=false,selectedURL='';
+function message(text){statusText.textContent=text}
+function clearPreview(){
+  if(selectedURL) URL.revokeObjectURL(selectedURL);
+  selectedURL='';preview.removeAttribute('src');preview.hidden=true;file.value='';photo=null
+}
+function finish(title,detail){
+  closed=true;clearPreview();byId('title').textContent=title;byId('intro').hidden=true;
+  for(const el of [pick,send,byId('frame'),byId('note')]) el.hidden=true;
+  statusText.style.margin='0';message(detail)
+}
+async function request(path,body){
+  const r=await fetch('/phone/'+path,{method:'POST',headers:{'X-Upload':token},body,cache:'no-store'});
+  if(r.status===410){finish('二维码已失效','请在大屏上扫描新的二维码。');return null}
+  if(!r.ok)throw new Error(String(r.status));
+  return r.json()
+}
+async function check(){
+  if(closed)return;
+  try{
+    const r=await request('status');
+    if(!r)return;
+    if(r.state==='accepted')return finish('照片已送达','请回到大屏继续选择风格照片或动态视频。');
+    if(r.state==='rejected')return finish('请换一张正脸照','大屏未能通过人脸检测。请重新扫码，或使用现场拍照。');
+    if(['sending','sent','checking'].includes(r.state)){
+      checking=true;send.disabled=pick.disabled=true;message('已连接，正在等待大屏确认…')
+    }else if(checking){
+      checking=false;send.disabled=pick.disabled=false;message('发送中断，请重试。')
+    }else if(pick.disabled&&!photo){
+      pick.disabled=false;message('已连接大屏，选好后请确认发送。')
+    }
+  }catch(e){message('连接中断，请检查网络或重新扫码。')}
+  if(!closed)setTimeout(check,checking?900:3000)
+}
+pick.onclick=()=>file.click();
+file.onchange=async()=>{
+  const f=file.files[0];if(!f||closed)return;
+  clearPreview();byId('icon').style.display='';send.hidden=true;pick.className='';pick.textContent='从手机相册选择';
+  if(f.size>25*1024*1024){message('照片过大，请选择小于 25 MB 的照片。');return}
+  try{
+    const url=selectedURL=URL.createObjectURL(f);preview.src=url;
+    await preview.decode();if(url!==selectedURL||closed)return;
+    const c=document.createElement('canvas'),scale=Math.min(1,2560/Math.max(preview.naturalWidth,preview.naturalHeight));
+    c.width=Math.round(preview.naturalWidth*scale);c.height=Math.round(preview.naturalHeight*scale);
+    const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(preview,0,0,c.width,c.height);
+    const data=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.95));
+    if(closed||url!==selectedURL)return;
+    if(!data)throw Error();photo=data;preview.hidden=false;byId('icon').style.display='none';
+    pick.textContent='重新选择';pick.className='secondary';send.hidden=false;message('请确认这是你要发送的照片。')
+  }catch(e){if(!closed)message('无法读取这张照片，请换一张 JPG 或 PNG 图片。')}
+};
+send.onclick=async()=>{
+  if(!photo||checking||closed)return;
+  send.disabled=pick.disabled=true;message('正在发送照片…');
+  try{if(await request('send',photo)){checking=true;message('已发送，正在检测正脸…')}}
+  catch(e){if(!closed){send.disabled=pick.disabled=false;message(e.message==='422'?'请换一张普通比例的单人照片。':'发送失败，请检查连接后重试。')}}
+};
+if(/^[\w-]{32}$/.test(token))check();else finish('请扫码进入','请用手机扫描现场大屏上的二维码。');
+</script></body></html>
